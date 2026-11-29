@@ -73,8 +73,21 @@
    272 mm, Seite 12 (Paderborn – Kierspe) 271 mm – passend zur Beobachtung: knapp berechnete Seiten laufen über.
    Lösung: deutlich mehr Reserve beim Einpassen (Ziel etwa 266 mm, rund 11 mm frei); die Schrift wird dadurch um etwa 3 %
    kleiner. Gilt für den Ligabericht und den Druck einzelner Protokolle aus der App (dieselbe Berechnung `fitSheetToA4`).
-   Die Saisonübersicht (Seite 1) hat schon 10 % Reserve. Browser-Test: jedes Protokoll höchstens 266 mm hoch, gedrucktes
-   PDF des Ligaberichts mit genau einer Seite je Protokoll.
+   Die Saisonübersicht (Seite 1) hat schon 10 % Reserve.
+   **Ergänzung (29.11.2026): gleich volle Protokolle gleich groß.** Warum gleich volle Protokolle heute unterschiedlich groß
+   gedruckt werden (z. B. Bochum-Witten – Dortmund kleiner und passt, Dortmund – Geisweid/Eichen größer und läuft über):
+   Die App misst das Protokoll zuerst in normaler Größe (190 mm breit) und verkleinert dann. Beim Verkleinern wird die
+   Textfläche breiter; eine Zeile, die vorher knapp zweizeilig war (z. B. die Kampfgericht-Zeile), passt dann in eine Zeile –
+   das Protokoll wird kürzer als berechnet, behält aber die stärkere Verkleinerung (kleinere Schrift, mehr Platz frei).
+   Ohne solche Zeile endet es genau an der knappen Grenze (größere Schrift). Gemessen hier: Paderborn – Kierspe
+   (Kampfgericht-Zeile braucht 190,9 mm bei 189,9 mm Platz) 290,2 mm → 271 mm; Protokolle ohne Umbruch 286,5 → 274,2 mm.
+   Bei Bochum-Witten – Dortmund ist die Kampfgericht-Zeile 1,5 mm länger als bei Dortmund – Geisweid/Eichen und bricht mit
+   der Schrift am Windows-Rechner vermutlich gerade um.
+   Lösung dazu: Nach dem Verbreitern misst die App ein zweites Mal und regelt nach (auch vergrößernd, höchstens bis zur
+   Originalgröße), bis das Protokoll genau auf das Ziel mit der neuen Reserve kommt. Dann enden alle Protokolle gleich knapp,
+   und gleich volle Protokolle haben dieselbe Schriftgröße.
+   Browser-Test: jedes Protokoll endet bei rund 266 mm (höchstens 266 mm, nicht mehr als 1 mm darunter, sofern
+   verkleinert wurde), gedrucktes PDF des Ligaberichts mit genau einer Seite je Protokoll.
 
 ## Liste nach Beta 85 – umgesetzt in Beta 86 (veröffentlicht 22.11.2026, Commit `19d42c1`)
 
