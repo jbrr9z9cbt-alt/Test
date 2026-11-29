@@ -58,6 +58,11 @@
      D-Note-Rechner bleibt unverändert.
    - Browser-Tests: Lage der Zahlentastatur vor/nach, Knopfzeile ohne Überbreite auf 360/390/430 px, laufender Sturz über
      der Zeile.
+5. **Ligabericht: „Stand“ = Datum des letzten Wettkampfs** (gewünscht 29.11.2026): Oben rechts auf der Saisonübersicht steht
+   heute „Stand <Tag der Erstellung>“ (z. B. „Stand 29.11.2026“). Künftig steht dort das Datum des **letzten stattgefundenen
+   Wettkampfs** der Saison – also der späteste Tag unter den eingelesenen Wettkämpfen (auch nicht abgeschlossene) und den
+   kampflosen; reine Termine ohne Ergebnis zählen nicht. Beispiel Oberliga 2026 mit dem 28.11. Dortmund – Kierspe:
+   „Stand 28.11.2026“. Gibt es noch keinen Wettkampf, steht dort nur „noch kein Wettkampf“. Browser-Test.
 
 ## Liste nach Beta 85 – umgesetzt in Beta 86 (veröffentlicht 22.11.2026, Commit `19d42c1`)
 
