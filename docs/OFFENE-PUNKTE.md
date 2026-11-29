@@ -63,6 +63,18 @@
    Wettkampfs** der Saison – also der späteste Tag unter den eingelesenen Wettkämpfen (auch nicht abgeschlossene) und den
    kampflosen; reine Termine ohne Ergebnis zählen nicht. Beispiel Oberliga 2026 mit dem 28.11. Dortmund – Kierspe:
    „Stand 28.11.2026“. Gibt es noch keinen Wettkampf, steht dort nur „noch kein Wettkampf“. Browser-Test.
+6. **Protokolle passen beim Drucken nicht immer auf ein Blatt** (gemeldet 29.11.2026 mit Fotos, Ligabericht Oberliga 2026):
+   Bei manchen Protokollen rutscht die letzte Zeile (Legende „▶ = vorlegender Turner …“) auf ein zweites Blatt, bei anderen
+   mit gleich viel Inhalt nicht – unabhängig von der Zahl der Topscorer (Geisweid/Eichen – Mettingen mit 3 Topscorern passt
+   nicht, Mettingen – Dortmund mit 5 passt).
+   Ursache: Jedes Protokoll wird nach der Bildschirmansicht auf die Seite verkleinert, mit nur 1 % Reserve (Ziel 274,2 von
+   277 mm, also rund 3 mm frei). Je nach Rechner, Schriften und Druckertreiber fällt der Druck ein paar Millimeter höher aus.
+   Gemessen (PDF hier, alle 13 Seiten passen knapp): Seiten 2–10 und 13 bei 274,2–274,5 mm, Seite 11 (Mettingen – Dortmund)
+   272 mm, Seite 12 (Paderborn – Kierspe) 271 mm – passend zur Beobachtung: knapp berechnete Seiten laufen über.
+   Lösung: deutlich mehr Reserve beim Einpassen (Ziel etwa 266 mm, rund 11 mm frei); die Schrift wird dadurch um etwa 3 %
+   kleiner. Gilt für den Ligabericht und den Druck einzelner Protokolle aus der App (dieselbe Berechnung `fitSheetToA4`).
+   Die Saisonübersicht (Seite 1) hat schon 10 % Reserve. Browser-Test: jedes Protokoll höchstens 266 mm hoch, gedrucktes
+   PDF des Ligaberichts mit genau einer Seite je Protokoll.
 
 ## Liste nach Beta 85 – umgesetzt in Beta 86 (veröffentlicht 22.11.2026, Commit `19d42c1`)
 
