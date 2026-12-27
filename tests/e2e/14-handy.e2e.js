@@ -88,15 +88,26 @@ module.exports = {
     }
   },
 
-  async 'Tablet und Handy quer: ohne Leiste und ohne Einrasten (wie bisher)'({ base, context }) {
-    const ctx = await context({ viewport: { width: 820, height: 1180 }, hasTouch: true, isMobile: true });
-    const p = await ctx.newPage();
-    await newMatch(p, base, OL);
-    assert.equal(await p.$('.unit-bar'), null, 'iPad hochkant: keine Leiste');
-    assert.equal(await p.evaluate(() => document.documentElement.classList.contains('unit-snap')), false);
-    await p.setViewportSize({ width: 844, height: 390 }); await wait(p, 300);
-    assert.equal(await p.$('.unit-bar'), null, 'Handy quer: keine Leiste');
-    await p.setViewportSize({ width: 390, height: 844 }); await wait(p, 300);
-    assert.ok(await p.$('.unit-bar'), 'zurück hochkant: Leiste wieder da');
+  async 'Kachelansicht überall: Leiste und Einrasten, wo das Gerät nicht passt; Handy quer ohne Einrasten; passt alles: wie bisher'({ base, context }) {
+    const state = (p) => p.evaluate(() => { const r = document.documentElement, bar = document.querySelector('.unit-bar');
+      return { view: r.classList.contains('unit-view'), snap: r.classList.contains('unit-snap'), shown: !!bar && getComputedStyle(bar).display !== 'none' }; });
+    const cases = [
+      ['iPad Air hochkant, Oberliga', { width: 820, height: 1180 }, OL, { view: true, snap: true, shown: true }],
+      ['iPad Air hochkant, Landesliga (alle 4 Startpaare passen)', { width: 820, height: 1180 }, LL, { view: false, snap: false, shown: false }],
+      ['iPad 10,2" quer, Oberliga', { width: 1080, height: 810 }, OL, { view: true, snap: true, shown: true }],
+      ['iPad Pro hochkant, Oberliga (alles passt)', { width: 1024, height: 1366 }, OL, { view: false, snap: false, shown: false }],
+      ['Handy quer, Oberliga', { width: 844, height: 390 }, OL, { view: true, snap: false, shown: true }],
+      ['Laptop, Zeilenansicht', { width: 1366, height: 657 }, OL, { view: false, snap: false, shown: false }]
+    ];
+    for (const [name, viewport, L, want] of cases) {
+      const p = await (await context({ viewport, hasTouch: true, isMobile: viewport.width < 1100 })).newPage();
+      await newMatch(p, base, L); await wait(p, 300);
+      assert.deepEqual(await state(p), want, name);
+      if (want.view) {
+        await p.click('.unit-bar .chip[data-go="2"]'); await wait(p, 1000);
+        const w = await where(p, 2);
+        assert.ok(w.top >= w.barBottom - 1 && w.top <= w.barBottom + 30, name + ': Sprung zum 3. ' + JSON.stringify(w));
+      }
+    }
   }
 };

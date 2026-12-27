@@ -1420,14 +1420,20 @@ table.ez td.ez-st { font-size: .78rem; }
 table.ez tbody.pending td, table.ez tr.pending td { background: #fffbeb; }
 table.ez tbody.blocked, table.ez tr.blocked { opacity: .55; }
 
-/* ---------- Handy hochkant (bis 600 px): beim Scrollen den Überblick behalten (js: phoneSync) ----------
-   Einrasten je Duell bzw. Startpaar unter Kopfzeile und Leiste; oben ist der Wettkampfkopf ein eigener Rastpunkt. */
-html.unit-snap { scroll-snap-type: y mandatory; scroll-padding-top: calc(var(--bar-h, 52px) + var(--ubar-h, 0px)); }
+/* ---------- Kachelansicht: beim Scrollen den Überblick behalten (js: phoneSync) ----------
+   unit-view: das Gerät passt nicht ganz auf den Bildschirm → Leiste und „Zurück nach oben“; unit-snap: dazu Einrasten je
+   Duell bzw. Startpaar unter dem festen oberen Bereich und der Leiste (nicht im niedrigen Querformat, z. B. Handy quer);
+   oben ist der Wettkampfkopf ein eigener Rastpunkt. Passt das ganze Gerät, bleibt alles wie bisher. */
+.unit-bar, .totop { display: none !important; }
+html.unit-view .unit-bar, html.unit-view .totop { display: flex !important; }
+html.unit-view { scroll-padding-top: calc(var(--stick-h, 52px) + var(--ubar-h, 0px)); }
+html.unit-view #apparatus-panel .duel[data-unit] { scroll-margin-top: 16px; }
+html.unit-view #apparatus-panel .cl-row[data-unit] { scroll-margin-top: 8px; }
+html.unit-snap { scroll-snap-type: y mandatory; }
 html.unit-snap .match-top { scroll-snap-align: start; }
-html.unit-snap #apparatus-panel .duel[data-unit] { scroll-snap-align: start; scroll-margin-top: 16px; }
-html.unit-snap #apparatus-panel .cl-row[data-unit] { scroll-snap-align: start; scroll-margin-top: 8px; }
-/* Leiste: fest unter der Kopfzeile, über die ganze Breite des Gerätebereichs */
-.unit-bar { position: sticky; top: var(--bar-h, 52px); z-index: 5; display: flex; align-items: center; gap: 6px;
+html.unit-snap #apparatus-panel .duel[data-unit], html.unit-snap #apparatus-panel .cl-row[data-unit] { scroll-snap-align: start; }
+/* Leiste: fest unter dem oberen Bereich, über die ganze Breite des Gerätebereichs */
+.unit-bar { position: sticky; top: var(--stick-h, var(--bar-h, 52px)); z-index: 5; display: flex; align-items: center; gap: 6px;
   margin: .5rem -1.25rem 0; padding: 6px 1.25rem; background: var(--card); border-bottom: 1px solid var(--line); box-shadow: 0 2px 4px rgba(0,0,0,.06); }
 .unit-bar .ub-app { font-weight: 800; font-size: .9rem; margin-right: 2px; }
 .unit-bar .ub-lbl { font-size: .78rem; color: var(--muted); }

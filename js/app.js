@@ -1344,19 +1344,16 @@
     return duel.revealedAt ? '<span class="revealed" title="freigegeben">✓<span class="rv-t"> freigegeben</span></span>' : '';
   }
 
-  // ---------- Handy hochkant: beim Scrollen den Überblick behalten ----------
+  // ---------- Kachelansicht: beim Scrollen den Überblick behalten ----------
 
   /**
-   * Handys hochkant (bis 600 px Breite): Die Seite rastet je Duell bzw. Startpaar ein, oben steht fest eine Leiste mit den
-   * Duellen (Oberliga) bzw. Übungen 1–8 (Landesliga) – ✓ freigegeben, ● begonnen, das sichtbare hervorgehoben, antippen
-   * springt dorthin – und unter dem letzten Duell „Zurück nach oben“. Kein automatisches Weiterspringen.
+   * Überall, wo die Kacheln stehen (nicht in der Zeilenansicht ab 1100 px quer) und das Gerät nicht ganz auf den Bildschirm
+   * passt: oben fest eine Leiste mit den Duellen (Oberliga) bzw. Übungen 1–8 (Landesliga) – ✓ freigegeben, ● begonnen, das
+   * sichtbare hervorgehoben, antippen springt dorthin –, Einrasten je Duell bzw. Startpaar und unten „Zurück nach oben“.
+   * Handy quer (niedriges Querformat): Leiste und „Zurück nach oben“, aber kein Einrasten. Passt das ganze Gerät auf den
+   * Bildschirm, bleibt alles wie bisher. Kein automatisches Weiterspringen.
    */
-  var PHONE_MQ = window.matchMedia('(max-width: 600px) and (orientation: portrait)');
-  function phoneView() { return PHONE_MQ.matches; }
-  PHONE_MQ.addEventListener('change', function () {
-    var r = route(), m = r.name === 'match' && !r.sub ? match(r.id) : null;
-    if (m && document.getElementById('apparatus-panel')) rerenderPanel(m); else phoneSync();
-  });
+  var SHORT_LANDSCAPE_MQ = window.matchMedia('(orientation: landscape) and (max-height: 500px)');
 
   function unitBarHtml(m, appKey) {
     var app = m.apparatus[appKey];
@@ -1379,11 +1376,11 @@
   }
 
   function unitBar(m, appKey) {
-    return phoneView() ? '<div class="unit-bar' + (isClassic(m) ? ' ll' : '') + '" data-out="unitbar">' + unitBarHtml(m, appKey) + '</div>' : '';
+    return '<div class="unit-bar' + (isClassic(m) ? ' ll' : '') + '" data-out="unitbar">' + unitBarHtml(m, appKey) + '</div>';
   }
 
   function toTopButton() {
-    return phoneView() ? '<div class="totop"><button type="button" class="btn" data-action="to-top">↑ Zurück nach oben</button></div>' : '';
+    return '<div class="totop"><button type="button" class="btn" data-action="to-top">↑ Zurück nach oben</button></div>';
   }
 
   function reducedMotion() { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
@@ -1401,14 +1398,14 @@
 
   /** Welches Duell bzw. Startpaar steht oben? (Landesliga: beide Nummern des Paars hervorheben) */
   function unitSpy() {
-    if (!document.documentElement.classList.contains('unit-snap')) return;
+    if (!document.documentElement.classList.contains('unit-view')) return;
     var line = snapPad() + 40, cur = null;
     document.querySelectorAll('#apparatus-panel [data-unit]').forEach(function (u) { if (cur === null || u.getBoundingClientRect().top <= line) cur = u.getAttribute('data-unit'); });
     document.querySelectorAll('#apparatus-panel .unit-bar .chip').forEach(function (c) { c.classList.toggle('cur', c.getAttribute('data-go') === cur); });
   }
   var unitSpyQueued = false;
   window.addEventListener('scroll', function () {
-    if (unitSpyQueued || !document.documentElement.classList.contains('unit-snap')) return;
+    if (unitSpyQueued || !document.documentElement.classList.contains('unit-view')) return;
     unitSpyQueued = true;
     requestAnimationFrame(function () { unitSpyQueued = false; unitSpy(); });
   }, { passive: true });
@@ -1419,9 +1416,10 @@
    * „Zurück nach oben“ bekommt nur dann einen eigenen Rastpunkt, wenn er beim letzten Duell nicht mehr ins Bild passt.
    */
   function fitTotop() {
+    var root = document.documentElement;
     var box = document.querySelector('#apparatus-panel .totop'), units = document.querySelectorAll('#apparatus-panel [data-unit]');
-    if (!box || !units.length) return;
-    var root = document.documentElement, last = units[units.length - 1], pad = snapPad();
+    if (!box || !units.length || !root.classList.contains('unit-snap')) { root.style.setProperty('--unit-tail', '0px'); if (box) box.classList.remove('snap-end'); return; }
+    var last = units[units.length - 1], pad = snapPad();
     var mt = parseFloat(getComputedStyle(last).scrollMarginTop) || 0;
     var tail = parseFloat(root.style.getPropertyValue('--unit-tail')) || 0;
     var lastTop = last.getBoundingClientRect().top + window.scrollY;
@@ -1430,18 +1428,49 @@
     var fit = box.getBoundingClientRect().bottom + 12 - last.getBoundingClientRect().top + mt;
     box.classList.toggle('snap-end', fit > innerHeight - pad);
   }
-  window.addEventListener('resize', function () { if (document.documentElement.classList.contains('unit-snap')) fitTotop(); });
 
-  /** Nach jedem Aufbau der Wettkampfseite: Einrasten an/aus, Höhe der Leiste, Rastpunkt „Zurück nach oben“, Hervorhebung. */
-  function phoneSync() {
-    var r = route();
-    var on = phoneView() && r.name === 'match' && !r.sub && !!document.querySelector('#apparatus-panel .unit-bar');
-    document.documentElement.classList.toggle('unit-snap', on);
-    if (!on) return;
-    document.documentElement.style.setProperty('--ubar-h', document.querySelector('#apparatus-panel .unit-bar').offsetHeight + 'px');
-    fitTotop();
-    unitSpy();
+  /** Höhe des fest stehenden oberen Bereichs (Kopfzeile, Menüband, ggf. Kopf der Wettkampfseite). */
+  function stickyHeight() {
+    var h = 0;
+    ['.topbar', '.tb-ribbon', 'body.match-page .match-top'].forEach(function (sel) {
+      var el = document.querySelector(sel);
+      if (!el) return;
+      var cs = getComputedStyle(el);
+      if ((cs.position !== 'sticky' && cs.position !== 'fixed') || cs.display === 'none' || !el.offsetHeight) return;
+      h = Math.max(h, (parseFloat(cs.top) || 0) + el.offsetHeight);
+    });
+    return Math.round(h);
   }
+
+  /**
+   * Nach jedem Aufbau der Wettkampfseite und bei Größenänderung: Leiste zeigen, wenn das Gerät nicht ganz auf den
+   * Bildschirm passt (unit-view), Einrasten außer im niedrigen Querformat (unit-snap), Höhen für Leiste und Rastpunkte,
+   * Platz unter dem letzten Duell und Hervorhebung in der Leiste.
+   */
+  function phoneSync() {
+    var r = route(), root = document.documentElement;
+    var panel = r.name === 'match' && !r.sub ? document.getElementById('apparatus-panel') : null;
+    var bar = panel && panel.querySelector('.unit-bar');
+    var units = panel ? panel.querySelectorAll('[data-unit]') : [];
+    var stick = stickyHeight();
+    var view = false;
+    if (bar && units.length) {
+      var first = units[0].getBoundingClientRect(), last = units[units.length - 1].getBoundingClientRect();
+      view = last.bottom - first.top + 16 > innerHeight - stick;
+    }
+    root.classList.toggle('unit-view', view);
+    root.classList.toggle('unit-snap', view && !SHORT_LANDSCAPE_MQ.matches);
+    root.style.setProperty('--stick-h', stick + 'px');
+    root.style.setProperty('--ubar-h', (view ? bar.offsetHeight : 0) + 'px');
+    fitTotop();
+    if (view) unitSpy();
+  }
+  var unitSyncQueued = false;
+  window.addEventListener('resize', function () {
+    if (unitSyncQueued) return;
+    unitSyncQueued = true;
+    requestAnimationFrame(function () { unitSyncQueued = false; phoneSync(); });
+  });
 
   // ---------- Querformat ab 1100 px: Wertungen einzeilig (ganzes Gerät ohne Scrollen) ----------
 
