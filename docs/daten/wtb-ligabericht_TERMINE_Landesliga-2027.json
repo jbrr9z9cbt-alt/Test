@@ -1,0 +1,97 @@
+{
+  "format": "wtb-ligabericht-termine",
+  "version": 1,
+  "exportedAt": "2026-12-27T20:00:00.000Z",
+  "upcoming": [
+    {
+      "id": "ll2027-01",
+      "league": "landesliga",
+      "date": "2027-01-30",
+      "homeTeamId": "L2",
+      "guestTeamId": "L3",
+      "time": "15:00",
+      "venue": "Turnhalle Grundschule Nord, Schulstr.21, 33818 Leopoldshöhe"
+    },
+    {
+      "id": "ll2027-02",
+      "league": "landesliga",
+      "date": "2027-01-30",
+      "homeTeamId": "L5",
+      "guestTeamId": "L7",
+      "time": "14:00",
+      "venue": "Sporthalle Stockum, Pferdebachstr. 253, 58454 Witten"
+    },
+    {
+      "id": "ll2027-03",
+      "league": "landesliga",
+      "date": "2027-02-13",
+      "homeTeamId": "L6",
+      "guestTeamId": "L5",
+      "time": "15:00",
+      "venue": "Schulzentrum Halle 1, Holtwicker Str.6, 48653 Coesfeld"
+    },
+    {
+      "id": "ll2027-04",
+      "league": "landesliga",
+      "date": "2027-02-20",
+      "homeTeamId": "L6",
+      "guestTeamId": "L7",
+      "time": "15:00",
+      "venue": "Jakobisporthalle, Franz-Darpe-Str. 13, 48653 Coesfeld"
+    },
+    {
+      "id": "ll2027-05",
+      "league": "landesliga",
+      "date": "2027-03-06",
+      "homeTeamId": "L2",
+      "guestTeamId": "L7",
+      "time": "15:00",
+      "venue": "Turnhalle Grundschule Nord, Schulstr.21, 33818 Leopoldshöhe"
+    },
+    {
+      "id": "ll2027-06",
+      "league": "landesliga",
+      "date": "2027-03-06",
+      "homeTeamId": "L3",
+      "guestTeamId": "L5",
+      "time": "15:00",
+      "venue": "Turnhalle 2, Schulzentrum Böddinghausen, Albert Schweitzer Str., 58840 Plettenberg"
+    },
+    {
+      "id": "ll2027-07",
+      "league": "landesliga",
+      "date": "2027-03-13",
+      "homeTeamId": "L6",
+      "guestTeamId": "L2",
+      "time": "13:00",
+      "venue": "Jakobisporthalle, Franz-Darpe-Str. 13, 48653 Coesfeld"
+    },
+    {
+      "id": "ll2027-08",
+      "league": "landesliga",
+      "date": "2027-04-10",
+      "homeTeamId": "L3",
+      "guestTeamId": "L6",
+      "time": "15:00",
+      "venue": "Turnhalle 2, Schulzentrum Böddinghausen, Albert Schweitzer Str., 58840 Plettenberg"
+    },
+    {
+      "id": "ll2027-09",
+      "league": "landesliga",
+      "date": "2027-04-17",
+      "homeTeamId": "L7",
+      "guestTeamId": "L3",
+      "time": "15:00",
+      "venue": "Turnhalle Grundschule, Schulstraße, 57392 Gleidorf"
+    },
+    {
+      "id": "ll2027-10",
+      "league": "landesliga",
+      "date": "2027-04-17",
+      "homeTeamId": "L2",
+      "guestTeamId": "L5",
+      "time": "15:00",
+      "venue": "Turnhalle Grundschule Nord, Schulstr.21, 33818 Leopoldshöhe"
+    }
+  ]
+}
