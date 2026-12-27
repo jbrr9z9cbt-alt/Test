@@ -2,7 +2,19 @@
 
 ## Liste nach Beta 87
 
-Noch keine Punkte.
+1. **Ligabericht: Termine einlesen – man sieht danach nichts** (gemeldet 27.12.2026, auf der Live-Seite Beta 87 nachgestellt).
+   Das Einlesen funktioniert, der Bericht zeigt aber nur die oben gewählte Liga und Saison. Er startet mit Oberliga 2026;
+   nach dem Einlesen der Termindatei Landesliga 2027 meldet er „10 Termin(e) eingelesen.“, darunter steht weiter „Noch keine
+   Termine eingetragen.“. Erst nach Wahl von Landesliga **und** Saison 2027 erscheinen die Termine; die Saison 2027 steht
+   erst nach dem Wechsel auf die Landesliga zur Auswahl. Ein zweites Einlesen meldet „0 Termin(e) eingelesen.“.
+   Lösung (beschlossen 27.12.2026):
+   - Nach dem Einlesen springt der Bericht auf Liga und Saison der eingelesenen Termine (bei Terminen mehrerer Ligen bzw.
+     Saisons auf die mit den meisten Terminen).
+   - Deutliche Meldung, z. B. „10 Termine für Landesliga 2027 eingelesen“ bzw. „Alle 10 Termine waren schon vorhanden
+     (Landesliga 2027)“; geänderte Angaben (Beginn, Ort, kampflos, Einteilung) werden als „aktualisiert“ gezählt.
+   - „Termine einlesen …“ zusätzlich im Bereich Kampfrichter-Einsatzplan.
+   - Browser-Test: Einlesen aus Oberliga 2026 heraus zeigt danach Landesliga 2027 mit den Terminen; zweites Einlesen meldet
+     „schon vorhanden“.
 
 ## Liste nach Beta 86 – umgesetzt in Beta 87 (veröffentlicht 27.12.2026, Commit `8b3f90f`)
 
