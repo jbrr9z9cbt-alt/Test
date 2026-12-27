@@ -15,6 +15,8 @@
    - „Termine einlesen …“ zusätzlich im Bereich Kampfrichter-Einsatzplan.
    - Browser-Test: Einlesen aus Oberliga 2026 heraus zeigt danach Landesliga 2027 mit den Terminen; zweites Einlesen meldet
      „schon vorhanden“.
+2. **Einsatzplan-PDF: Hinweis „E2 = Kampfrichter“ entfällt** (gewünscht 27.12.2026). Rechts über der Tabelle steht heute
+   „E1 = Oberkampfrichter · E2 = Kampfrichter“; künftig nur noch „E1 = Oberkampfrichter“.
 
 ## Liste nach Beta 86 – umgesetzt in Beta 87 (veröffentlicht 27.12.2026, Commit `8b3f90f`)
 
