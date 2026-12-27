@@ -20,6 +20,7 @@ module.exports = {
     const tpl = (await dbMatches(p))[0];
     const r = await ctx.newPage();
     await r.goto(base + 'bericht.html'); await r.waitForSelector('#rp-league option', { state: 'attached' }); await wait(r, 300);
+    assert.match(await r.textContent('#uebersicht .ps-meta'), /^noch kein Wettkampf/, 'ohne Wettkämpfe kein Datum');
     // T1 schlägt T2, T2 schlägt T3, T3 schlägt T1 (alle 2:0 Wettkampfpunkte, gleiche Gerätepunkte); dazu ein offener Wettkampf
     const t0 = '2026-11-01T10:00:00.000Z', t1 = '2026-11-02T10:00:00.000Z';
     await r.setInputFiles('#rp-files', [
@@ -29,6 +30,8 @@ module.exports = {
       fileOf(tpl, 'd', '2026-10-24', 'T4', 'T7', 300, 'open', t1)
     ]); await wait(r, 800);
     assert.match(await r.textContent('#rp-msg'), /4 neu/);
+    // Stand = Tag des letzten stattgefundenen Wettkampfs (auch ein noch offener zählt)
+    assert.match(await r.textContent('#uebersicht .ps-meta'), /^Stand 24\.10\.2026/);
     // älterer Stand desselben Wettkampfs wird nicht übernommen
     await r.setInputFiles('#rp-files', [fileOf(tpl, 'a', '2026-09-19', 'T1', 'T2', -300, 'final', t0)]); await wait(r, 600);
     assert.match(await r.textContent('#rp-msg'), /älter/);
@@ -58,6 +61,16 @@ module.exports = {
     await r.reload(); await wait(r, 1200);
     const rows2 = await r.$$eval('#uebersicht .rb-sec:first-child tbody tr', (rs) => rs.map((x) => x.className));
     assert.deepEqual(rows2, ['', '', '', 'open', ''], 'Termin durch Ergebnis ersetzt');
+    assert.match(await r.textContent('#uebersicht .ps-meta'), /^Stand 21\.11\.2026/, 'Stand rückt mit dem neuen Wettkampf vor');
+    // Protokolle: gleich eingepasst (höchstens 266 mm, verkleinerte knapp darunter), gedruckt genau ein Blatt je Seite
+    const hs = await r.evaluate(() => {
+      const probe = document.createElement('div'); probe.style.cssText = 'position:absolute;visibility:hidden;height:100mm'; document.body.appendChild(probe);
+      const mm = probe.offsetHeight / 100; probe.remove();
+      return [...document.querySelectorAll('#rp-pages .print-sheet:not(.rp-ov)')].map((s) => { const z = parseFloat(s.style.zoom || '1'); return { z, h: s.scrollHeight * z / mm }; });
+    });
+    assert.ok(hs.every((x) => x.h <= 266.05 && (x.z === 1 || x.h >= 265)), 'Protokolle 265–266 mm: ' + JSON.stringify(hs));
+    const pdf = (await r.pdf({ preferCSSPageSize: true, printBackground: true })).toString('latin1');
+    assert.equal((pdf.match(/\/Type\s*\/Page[^s]/g) || []).length, hs.length + 1, 'gedruckt: Übersicht + je Protokoll genau eine Seite');
     // Die App selbst ist im Ligabericht nicht gestartet (keine Wettkampfdaten der App angetastet)
     assert.equal(await r.$eval('#app', (a) => a.innerHTML.trim()), '');
     // Übersicht passt auf eine Seite
@@ -87,6 +100,7 @@ module.exports = {
     assert.equal(ff.pg, '', 'ohne Protokollseite');
     assert.match(await r.textContent('#uebersicht .rb-sec:first-child .rb-note'), /kampflos = Gegner nicht angetreten \(Gerätepunkte 12:0, Wettkampfpunkte 2:0\)/);
     assert.match(await r.textContent('#uebersicht .ps-meta'), /3 von 3 Wettkämpfen gewertet/);
+    assert.match(await r.textContent('#uebersicht .ps-meta'), /^Stand 07\.11\.2026/, 'Stand: auch ein kampfloser Wettkampf zählt');
     assert.deepEqual(await r.$$eval('#rp-pages .print-sheet', (s) => s.map((x) => x.id)), ['uebersicht', 'p2', 'p3'], 'nur die zwei Protokolle');
     // Tabelle: Mettingen und Bochum-Witten gleich (2 Wettkampfpunkte, Differenz 0) – der kampflose Sieg entscheidet den direkten Vergleich
     const tab = () => r.$$eval('#uebersicht .rb-sec:nth-child(2) tbody tr', (rs) => rs.map((x) => x.innerText.replace(/\s+/g, ' ').trim()));

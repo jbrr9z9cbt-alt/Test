@@ -3108,17 +3108,24 @@
     document.body.appendChild(probe);
     var pxPerMm = probe.offsetHeight / 100;
     probe.remove();
-    var maxH = 277 * pxPerMm; // 297 mm minus 2 × 10 mm Rand
-    var zoom = 1;
-    sheet.style.zoom = '';
-    sheet.style.width = '';
-    for (var i = 0; i < 4; i++) {
-      var h = sheet.scrollHeight * zoom;
-      if (h <= maxH) break;
-      zoom = zoom * maxH / h * 0.99;
-      sheet.style.zoom = zoom;
-      sheet.style.width = (190 / zoom) + 'mm';
+    // Ziel 266 mm statt der vollen 277 mm (297 mm minus 2 × 10 mm Rand): rund 11 mm Reserve, weil der Druck je nach Rechner,
+    // Schrift und Druckertreiber ein paar Millimeter höher ausfallen kann als die Bildschirmansicht.
+    var target = 266 * pxPerMm;
+    // Höhe bei Verkleinerung z: Das Blatt wird dabei entsprechend breiter (190 / z mm), Zeilen können anders umbrechen.
+    var heightAt = function (z) {
+      sheet.style.zoom = z === 1 ? '' : z;
+      sheet.style.width = z === 1 ? '' : (190 / z) + 'mm';
+      return sheet.scrollHeight * z;
+    };
+    if (heightAt(1) <= target) return;
+    // Die geringste Verkleinerung suchen, bei der das Blatt gerade noch ins Ziel passt – nach dem Verbreitern jedes Mal neu
+    // gemessen. So enden alle Protokolle gleich knapp, und gleich volle Protokolle haben dieselbe Schriftgröße.
+    var lo = 0.4, hi = 1;
+    for (var i = 0; i < 12; i++) {
+      var mid = (lo + hi) / 2;
+      if (heightAt(mid) <= target) lo = mid; else hi = mid;
     }
+    heightAt(lo);
   }
 
   // ---------- Ansichten: Regeln, Anleitung, Infoseite ----------

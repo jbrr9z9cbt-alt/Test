@@ -279,6 +279,8 @@
     var wp = function (x) { return isFinal(x) ? [x.res.homeMatch, x.res.guestMatch] : null; };
     var wR = widths(rows.map(res)), wG = widths(rows.map(gp)), wW = widths(rows.map(wp));
     var hasOpen = played.some(function (x) { return !isFinal(x); }), hasFf = rows.some(function (x) { return x.ff; });
+    // Stand = Tag des letzten stattgefundenen Wettkampfs (eingelesen, auch offen, oder kampflos); reine Termine zählen nicht
+    var last = rows.filter(function (x) { return x.m || x.ff; }).map(function (x) { return x.date || ''; }).sort().pop();
 
     var games = rows.map(function (x) {
       var m = x.m || x.up, fin = isFinal(x);
@@ -308,7 +310,7 @@
     return '<div class="print-page rp-page"><section class="print-sheet rp-ov" id="uebersicht">' +
       '<div class="ps-head"><div class="ps-title">' + R.printLogo + '<div class="ps-titletext"><div class="ps-league">' + esc(lg.short + ' ' + st.year) + '</div>' +
       '<div class="ps-doc">Saisonübersicht</div></div></div>' +
-      '<div class="ps-meta"><strong>Stand ' + esc(R.fmtDate(today())) + '</strong><br><span class="sub">' + finals.length + ' von ' + rows.length + ' Wettkämpfen gewertet</span></div></div>' +
+      '<div class="ps-meta"><strong>' + (last ? 'Stand ' + esc(R.fmtDate(last)) : 'noch kein Wettkampf') + '</strong><br><span class="sub">' + finals.length + ' von ' + rows.length + ' Wettkämpfen gewertet</span></div></div>' +
       '<div class="rb-body"><div class="rb-sec"><div class="rb-h">Wettkämpfe<span>Seite = Protokoll im Anhang (anklickbar)</span></div>' +
       '<table class="rb"><thead><tr><th>Datum</th><th>Heim</th><th>Gast</th><th class="num">' + (ll ? 'Punkte' : 'Scorepunkte') + '</th><th class="num">Gerätepunkte</th><th class="num">Wettkampfpunkte</th><th class="num">Seite</th></tr></thead>' +
       '<tbody>' + (games || '<tr><td colspan="7" class="muted">Noch keine Wettkämpfe eingelesen oder eingetragen.</td></tr>') + '</tbody></table>' +
