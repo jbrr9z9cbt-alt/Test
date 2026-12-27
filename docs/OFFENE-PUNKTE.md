@@ -1,6 +1,29 @@
 # Offene Punkte (noch nicht umgesetzt)
 
-## Liste nach Beta 86
+## Liste nach Beta 87
+
+Noch keine Punkte.
+
+## Liste nach Beta 86 – umgesetzt in Beta 87 (noch nicht veröffentlicht)
+
+Umgesetzt 27.12.2026 (Punkte 1, 2, 4–9; Punkt 3 wird nicht weiter verfolgt) im Arbeitszweig. Rückkehrpunkt: Beta 86
+(Commit `19d42c1`). Hinweise zur Umsetzung:
+- Punkt 2: Die Leiste steht in jeder Kachelansicht im Seitenaufbau und wird nur gezeigt, wenn die Duelle bzw. Startpaare
+  nicht zusammen unter den festen oberen Bereich passen (bei jedem Aufbau und jeder Größenänderung neu gemessen; der feste
+  Bereich = Kopfzeile, Menüband, ggf. Wettkampfkopf). „Niedriges Querformat“ = quer und höchstens 500 px hoch. Gemessen:
+  Handy hoch und quer, iPad mini/10,2"/Air hochkant (Oberliga mit Leiste, Landesliga passt ganz), iPad 10,2" quer, iPad Pro
+  hochkant (passt ganz), Fenster 1000 × 700, 900 × 900, 700 × 900 – Sprung per Leiste und „Zurück nach oben“ überall in Ordnung.
+- Punkt 4: Tastatur gemessen an Geräten mit und ohne „Sturz“ und während des Laufs an derselben Stelle (iPhone 6,1" und
+  6,7", Android 360).
+- Punkt 6: Statt einmal zu verkleinern sucht die App die geringste Verkleinerung, bei der das Protokoll nach dem Verbreitern
+  noch in 266 mm passt (12 Messschritte); gleich volle Protokolle bekommen so dieselbe Schriftgröße.
+- Punkt 7: Ordnerzugriff mit der File System Access API (Chrome/Edge); im Browser-Test nachgestellt. Unterordner werden
+  mitgelesen (zwei Ebenen). Verschlüsselte Sicherungen im Ordner werden übergangen (Hinweis), über „Dateien wählen“ ohne
+  Ordner gehen sie weiter.
+- Punkt 9: Kampfrichter und Einteilung stehen in der Termindatei (Version 2) bzw. im Ordner in
+  `wtb-ligabericht_TERMINE.json`. Die Termindatei Landesliga 2027 (`docs/daten/`) hat schon Beginn und Ort.
+
+Die Punkte im Einzelnen:
 
 1. **Handy hochkant: das letzte Duell bzw. Startpaar rastet nicht ein** (gemeldet 22.11.2026, Bildschirmfoto iPhone, App vom
    Home-Bildschirm): Am Ende der Seite stand Duell 4 nicht oben unter der Leiste, markiert blieb „3“. Ursache: Im hohen

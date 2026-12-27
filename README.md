@@ -76,9 +76,12 @@ Die Startseite passt ohne Scrollen auf den Bildschirm (am Handy ohne leere Menü
   Geräts. Läuft „Sturz“, legt sich der breitere Knopf nach links über die noch leeren Wertungsfelder (die Tabelle bleibt
   gleich breit). Tab-Reihenfolge = Wettkampfreihenfolge. Hochkant, Handys und das ältere iPad 10,2" quer behalten die
   Kacheln; beim Drehen oder Ändern der Fenstergröße wechselt die Darstellung sofort.
-- **Handy hochkant** (seit Beta 86, bis 600 px Breite): Beim Wischen **rastet** die Seite je Duell (Oberliga) bzw. je
-  Startpaar (Landesliga) ein, oben bündig unter Kopfzeile und Leiste; ganz oben (Stand, Gerätereiter) ist ebenfalls ein
-  Rastpunkt. Fest unter der Kopfzeile steht eine **Leiste**: Oberliga „Boden · Duell 1 2 3 4“ mit ✓ (freigegeben) bzw. ●
+- **Kachelansicht: beim Scrollen den Überblick behalten** (seit Beta 86 am Handy hochkant, seit Beta 87 in allen
+  Kachelansichten, z. B. iPad hochkant, iPad 10,2" quer, schmale Laptopfenster – sobald das Gerät nicht ganz auf den
+  Bildschirm passt; passt es ganz, bleibt alles wie bisher): Beim Wischen **rastet** die Seite je Duell (Oberliga) bzw. je
+  Startpaar (Landesliga) ein, oben bündig unter dem festen oberen Bereich und der Leiste (passen mehrere untereinander, steht
+  das nächste bündig oben); ganz oben (Stand, Gerätereiter) ist ebenfalls ein Rastpunkt. **Handy quer** (niedriges
+  Querformat): Leiste und „Zurück nach oben“, aber kein Einrasten. Fest unter dem oberen Bereich steht eine **Leiste**: Oberliga „Boden · Duell 1 2 3 4“ mit ✓ (freigegeben) bzw. ●
   (begonnen), Landesliga Gerätesymbol und die Startpositionen 1–8 in der Farbe der jeweiligen Mannschaft mit ✓. Das gerade
   sichtbare Duell bzw. beide Nummern des sichtbaren Startpaars sind hervorgehoben; ein Tipp springt dorthin (Landesliga: die
   Kachel der Übung blinkt kurz auf). Unter dem letzten Duell bzw. Startpaar **„↑ Zurück nach oben“** (eigener Rastpunkt nur,
@@ -94,12 +97,15 @@ Die Startseite passt ohne Scrollen auf den Bildschirm (am Handy ohne leere Menü
   - **Fester Aufbau** von oben nach unten (nichts erscheint oder verschwindet; iPad und PC: Fenster senkrecht mittig;
     Handy: bildschirmfüllend, Zahlentastatur unten, darunter die Einstellung und ein freier Streifen von etwa einer Zeile
     (Daumen; schrumpft bei wenig Platz, unter 600 px Höhe entfällt er) – auch mit den Leisten des
-    Safari-Browsers ganz sichtbar): Kopfzeile einzeilig (z. B. „Ringe · Duell 1 · 2.“; am Handy rechts der Knopf „Sturz“) ·
+    Safari-Browsers ganz sichtbar): Kopfzeile einzeilig (z. B. „Ringe · Duell 1 · 2.“) ·
     Mannschaft und **Turnerauswahl** · Felder E1, E2, (E3), D-Note, Stand, NA – alle gleich breit, Schrift passend zur Breite
     („10,0“ auch bei sechs Feldern auf 360 px) – darunter „berechnen“ · „Wertung 0,00“, Oberliga-Vorschau, E-Note, Endnote ·
     Hinweiszeile · „Abbrechen“ / „Wertung freigeben“ bzw. „Korrektur freigeben“ · Einstellung Zahlentastatur.
-    Laptop und Tablet (ab 561 × 501 px): der Knopf „Sturz“ (gleiche Größe wie in der Kachel) steht in der Knopfzeile links
-    neben „Abbrechen“; am Handy (hoch und quer) bleibt er oben rechts, damit die Zahlentastatur an ihrer Stelle bleibt.
+    Der Knopf „Sturz“ (etwas kleiner als die anderen, wie in der Kachel) steht überall in der Knopfzeile links neben
+    „Abbrechen“ – seit Beta 87 auch am Handy (unter 561 × 501 px): **[Sturz] [Abbrechen] [Freigeben]** in einer Zeile, dort
+    mit kurzen Beschriftungen „Freigeben“, „Korrektur“, „Zurücknehmen“ (Laptop und Tablet: „Wertung freigeben“, „Korrektur
+    freigeben“, „Wertung zurücknehmen“). Läuft der Sturz, legt sich der Knopf über die ganze Knopfzeile (nur Stopp oder
+    Ablauf). Die Kopfzeile behält ihre Höhe, die Zahlentastatur bleibt an ihrer Stelle.
   - **Wertung zurücknehmen** (seit Beta 84): Im Fenster „Wertung ändern“ einer freigegebenen (Oberliga: auch nur erfassten)
     Wertung „– Turner –“ wählen – alle Felder leeren sich, der Knopf heißt „Wertung zurücknehmen“; nach der Rückfrage steht
     die Übung wieder im Grundzustand. Die Wertung verschwindet ohne Einblendung von der Tafel (Oberliga: das ganze Duell,
@@ -344,13 +350,25 @@ Die Regeln sind in der App **nicht änderbar** (auf der Seite „Regeln“ zusam
 
 Eigene, nicht verlinkte Seite **`bericht.html`** (z. B. `…/Test/bericht.html`), am PC in Chrome oder Edge; funktioniert auch
 ohne Internet, sobald sie einmal geöffnet war. Die Daten bleiben im Browser dieses Rechners (eigene Datenbank, getrennt von
-der App); nichts wird hochgeladen.
+der App) bzw. im gewählten Ordner; nichts wird hochgeladen. Oben wählt man den Bereich **Ligabericht** oder
+**Kampfrichter-Einsatzplan** (seit Beta 87); Liga und Saison gelten für beide.
+
+- **Ordner** (seit Beta 87, nur Chrome und Edge am PC/Mac): „Ordner wählen …“ – der Bericht liest beim Öffnen alle
+  Wettkampfdateien darin (auch in Unterordnern, zwei Ebenen) selbst ein; neue Dateien der Vereine nur noch hineinlegen und
+  „Neu einlesen“ (oder hineinziehen: sie werden in den Ordner kopiert, gleicher Inhalt nur einmal, sonst als „… (2).json“).
+  Gibt es zu einem Wettkampf mehrere Dateien, zählt die neuere. Termine und Kampfrichter speichert der Bericht automatisch
+  als `wtb-ligabericht_TERMINE.json` im Ordner (beim ersten Verbinden werden die bisherigen dorthin übernommen). Der Bericht
+  löscht keine Dateien: zum Entfernen die Datei aus dem Ordner verschieben. Nach einem Neustart des Browsers fragt er einmal
+  („Ordner … wieder verbinden“). „Trennen“ arbeitet wieder nur mit dem Browserspeicher. In OneDrive/Dropbox abgelegt, gilt
+  an jedem Rechner derselbe Stand. Die App der Vereine bleibt unverändert (Browserspeicher, „Sichern“).
 
 - **Einlesen:** Sicherungsdateien der Wettkämpfe („Sichern“ in der Zeile auf der Seite Wettkämpfe, `…EINZELWETTKAMPF_….json`;
   Gesamtsicherungen gehen auch) hineinziehen oder wählen, auch viele auf einmal. Doppelte Wettkämpfe (gleiche Kennung oder
   gleiche Begegnung am selben Tag): der neueste Stand zählt. Nicht abgeschlossene Wettkämpfe werden markiert und zählen nicht.
-- **Kommende Wettkämpfe:** Datum, Heim, Gast eintragen; als Datei sicher- und wieder einlesbar („Termine sichern / einlesen“).
-  Kommt später die Datei zu einem Termin, wird aus der Terminzeile die Ergebniszeile.
+- **Kommende Wettkämpfe:** Datum, Beginn (Uhrzeit), Heim, Gast und Ort eintragen (Beginn und Ort seit Beta 87, auch in der
+  Liste änderbar); als Datei sicher- und wieder einlesbar („Termine und Kampfrichter sichern“ / „Termine einlesen …“,
+  Termindatei Version 2 mit Kampfrichtern und Einteilung; Version 1 wird weiter gelesen). Kommt später die Datei zu einem
+  Termin, wird aus der Terminzeile die Ergebniszeile.
 - **Kampflos** (seit Beta 86): Bei jedem Termin die **Art** wählen – Termin · Heim nicht angetreten · Gast nicht angetreten
   (auch schon beim Eintragen). Dann wird daraus eine Ergebniszeile: Sieger fett, in der Ergebnisspalte „kampflos“,
   Gerätepunkte 12:0, Wettkampfpunkte 2:0, ohne Protokollseite; unter der Liste der Hinweis „kampflos = Gegner nicht
@@ -358,7 +376,8 @@ der App); nichts wird hochgeladen.
   im direkten Vergleich zählt er wie ein Sieg; Scorepunkte bzw. Gesamtpunkte ändert er nicht. Beide Ligen gleich. Die
   Termindatei nimmt die Art mit (ein schon vorhandener Termin übernimmt beim Einlesen die Art aus der Datei).
 - **Ein PDF je Liga und Saison** (Saison = Kalenderjahr) über „Drucken / als PDF speichern“:
-  - Seite 1 **Saisonübersicht** (Kopf wie im Protokoll): alle Wettkämpfe in einer Tabelle nach Datum (Sieger fett, Ergebnis,
+  - Seite 1 **Saisonübersicht** (Kopf wie im Protokoll; oben rechts „Stand“ = Tag des letzten stattgefundenen Wettkampfs –
+    eingelesen, auch offen, oder kampflos; seit Beta 87): alle Wettkämpfe in einer Tabelle nach Datum (Sieger fett, Ergebnis,
     Gerätepunkte, Wettkampfpunkte, anklickbare Seite des Protokolls; kommende heller, offene kursiv mit „offen“) und die
     **Tabelle** (Pl., Mannschaft, Wettk., S, U, N, Gerätepunkte, Diff., Landesliga zusätzlich Gesamtpunkte, Wettkampfpunkte
     als gewonnene Punkte). Reihenfolge: Wettkampfpunkte, dann Differenz der Gerätepunkte, dann direkter Vergleich (nur die
@@ -366,7 +385,19 @@ der App); nichts wird hochgeladen.
     unentschieden: gleicher Platz mit Hinweis). Scorepunkte und Gesamtpunkte zählen nicht. Doppelpunkte in allen a:b-Spalten
     untereinander; die Tabellen verteilen sich über die Seite, bei vielen Zeilen wird die Seite kleiner.
   - Ab Seite 2 je Wettkampf das **Wettkampfprotokoll** (dieselbe Darstellung wie in der App) auf einer eigenen Seite, oben
-    „↑ Saisonübersicht“ (anklickbar).
+    „↑ Saisonübersicht“ (anklickbar). Eingepasst wird jedes Protokoll (auch beim Druck aus der App) seit Beta 87 auf 266 statt
+    277 mm (rund 11 mm Reserve, weil der Druck je nach Rechner etwas höher ausfallen kann) und nach dem Verbreitern jedes Mal
+    neu gemessen – so enden alle gleich knapp, gleich volle Protokolle haben dieselbe Schriftgröße.
+- **Kampfrichter-Einsatzplan** (seit Beta 87): ein Kampfrichter-Pool je Saison (Kalenderjahr) für beide Ligen, nur mit Namen,
+  dazu „gewünschte Anzahl“ (beide Ligen zusammen) und „Bemerkung“; „Namen aus dieser Saison übernehmen“ holt die Namen einer
+  anderen Saison. **Verfügbarkeitstabelle:** eine Zeile je Kampfrichter, eine Spalte je Wettkampftag (beide Ligen, OL/LL;
+  Wettkämpfe am selben Tag teilen sich die Spalte); Klick schaltet „verfügbar ✓“, eingeteilte Tage zeigen farbig E1/E2 und
+  den Heimverein (erst nach Aufheben der Einteilung abwählbar); „Einsätze“ = eingeteilt von gewünscht. **Einteilung** je
+  Wettkampf der gewählten Liga: E1 (Oberkampfrichter) und E2 (darf leer bleiben); oben die an diesem Tag verfügbaren und
+  freien Kampfrichter, darunter die übrigen; Hinweise bei fehlendem E1, „nicht verfügbar“, zweimal am selben Tag (auch über
+  beide Ligen) und mehr Einsätzen als gewünscht. Kampflose Termine ohne Einteilung. **PDF** (eine A4-Seite, wie die
+  Saisonübersicht): nur die Einteilung – Datum, Beginn, Heim – Gast mit Ort, E1, E2 – als Einladung an Kampfrichter und
+  Vereine, ohne Bemerkungen, Wünsche und Verfügbarkeit.
 - Technik: Die Seite lädt `js/app.js` im **Berichtsmodus** (`window.WTB_REPORT`): Die App startet dann nicht, stellt aber
   über `window.WTBReport` Rechenlogik, Namen und Protokolle bereit – so gibt es Protokoll und Wertung nur einmal im Code.
 
@@ -414,7 +445,8 @@ Geprüft werden u. a. Freigabe und Korrektur in beiden Ligen, Wertung zurückneh
 Tafel-Regel mit Haltezeit, Einturnzeit/Pause/Sturz, D-Note-Rechner, Zahlentastatur (auch feste Breite am iPad quer),
 Turnervorstellung, Ergebnis, große Tafel, Tafelform nach Ausrichtung, Protokoll (eine DIN-A4-Seite), Sicherung und
 Wiedereinlesen, Mannschaftslisten, Ligabericht (auch kampflos), Wertungen einzeilig im Querformat (ohne Scrollen auf allen
-Querformaten), Handy hochkant (Leiste, Einrasten, Zurück nach oben) sowie die Passung von Tafel und Wertungsfenster auf Laptop,
+Querformaten), Kachelansicht mit Leiste, Einrasten und Zurück nach oben (Handy, iPad, Handy quer), Sturz in der Knopfzeile am
+Handy, Ligabericht mit Ordner (Ordnerzugriff im Test nachgestellt), Kampfrichter-Einsatzplan sowie die Passung von Tafel und Wertungsfenster auf Laptop,
 iPad, iPhone, Full HD und 4K.
 
 ## Aufbau
@@ -429,7 +461,8 @@ js/scoring.js         Wertungslogik (ohne Abhängigkeiten, getestet)
 js/db.js              Speicherung in IndexedDB, Sicherungspunkte
 js/crypto.js          Verschlüsselte Sicherungen (Web Crypto)
 js/app.js             Oberfläche und Ablaufsteuerung (im Berichtsmodus nur Rechenlogik und Protokolle)
-js/bericht.js         Ligabericht: Einlesen, Termine, Tabelle, Saisonübersicht
+js/bericht.js         Ligabericht: Einlesen (auch aus einem Ordner), Termine, Tabelle, Saisonübersicht, Kampfrichter-Einsatzplan
+docs/daten/           Ausgelesene Vorgaben (z. B. Landesliga 2027: Mannschaften, Turner, Termine; Termindatei)
 sw.js                 Service Worker für den Offline-Betrieb
 manifest.webmanifest  PWA-Manifest
 tests/                Unit-Tests (node --test), tests/e2e Browser-Tests

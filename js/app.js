@@ -3247,6 +3247,8 @@
         'Gerät oben wählen, <b>Wertung eingeben</b> antippen. E-Note und Endnote rechnet die App' + ' – <b>berechnen</b> unter der D-Note hilft beim Zusammenzählen.',
         'Am Laptop und am iPad quer (ab 1100 px Breite) steht jede Übung in einer Zeile – das ganze Gerät passt ohne Scrollen auf den Bildschirm; die Knöpfe heißen dort kurz <b>Eingeben</b> und <b>Ändern</b>' +
           (classic ? '.' : ', ▶ markiert den vorlegenden Turner, rechts stehen die Scorepunkte des Duells.'),
+        'Passt das Gerät nicht ganz auf den Bildschirm (Handy, iPad hochkant), steht oben eine Leiste mit den ' + (classic ? 'Übungen 1–8' : 'Duellen 1–4') +
+          ' (✓ freigegeben): Antippen springt dorthin, beim Wischen rastet die Seite je ' + (classic ? 'Startpaar' : 'Duell') + ' ein. Unten führt <b>Zurück nach oben</b> zum Anfang.',
         '<b>Zahlentastatur</b>: Die letzte Ziffer ist die Nachkommastelle („1 7“ = 1,7; „8“ = 0,8); ein getipptes Komma gilt wie getippt. Den <b>Tastenton</b> schaltet man unten in der Zeile „Zahlentastatur“ ein.',
         classic
           ? 'Geturnt wird abwechselnd; die Zahl vor dem Turner ist seine Startposition. Jede Übung wird einzeln freigegeben und erscheint sofort auf der Tafel. Je Mannschaft und Gerät zählen die drei höchsten Wertungen; die Streichwertung ist durchgestrichen.'
