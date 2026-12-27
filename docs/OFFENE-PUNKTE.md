@@ -88,6 +88,22 @@
    und gleich volle Protokolle haben dieselbe Schriftgröße.
    Browser-Test: jedes Protokoll endet bei rund 266 mm (höchstens 266 mm, nicht mehr als 1 mm darunter, sofern
    verkleinert wurde), gedrucktes PDF des Ligaberichts mit genau einer Seite je Protokoll.
+7. **Ligabericht mit Ordner** (beschlossen 27.12.2026; Möglichkeit 3 aus „Daten als Dateien“ unter „Weitere offene
+   Punkte“). Die **App der Vereine bleibt unverändert** (Daten im Browser, nach dem Wettkampf „Sichern“).
+   - Im Ligabericht **einmal einen Ordner wählen** (z. B. „Oberliga 2026“). Beim Öffnen liest der Bericht alle
+     Wettkampfdateien darin selbst ein; neue Dateien der Vereine nur noch in den Ordner legen. Gibt es zu einem Wettkampf
+     zwei Dateien, zählt wie heute die neuere (z. B. eine korrigierte Fassung einfach dazulegen).
+   - **Termine und kampflose Wettkämpfe** speichert der Bericht automatisch als Datei im selben Ordner – die ganze Saison
+     steckt in diesem Ordner. In OneDrive, Dropbox o. Ä. abgelegt, gilt an jedem Rechner derselbe Stand.
+   - **Entfernen:** Der Bericht zeigt, was im Ordner liegt, und löscht selbst keine Dateien. Wer einen Wettkampf entfernen
+     will, verschiebt die Datei aus dem Ordner.
+   - Im Ordner liegen die Wettkampfdateien aus „Sichern“ (keine PDF-Protokolle); die Protokolle erzeugt der Bericht daraus.
+     Das fertige PDF lässt sich im Druckfenster („Als PDF speichern“) in denselben Ordner legen.
+   - Geht nur in **Chrome und Edge am PC/Mac** (Ordner lesen und schreiben); dort ist der Ligabericht ohnehin gedacht.
+     Das bisherige „Dateien einlesen“ bleibt zusätzlich (z. B. für Safari und Firefox). Nach einem Neustart des Browsers
+     fragt Chrome einmal, ob der Bericht wieder auf den Ordner zugreifen darf.
+   - Browser-Test (Ordnerzugriff im Test nachgestellt): Einlesen aus dem Ordner, neuere Datei gewinnt, Termine landen als
+     Datei im Ordner, Entfernen löscht keine Datei.
 
 ## Liste nach Beta 85 – umgesetzt in Beta 86 (veröffentlicht 22.11.2026, Commit `19d42c1`)
 
@@ -1273,6 +1289,8 @@ Ergänzungen bei der Umsetzung:
   - Möglichkeit 3: **Ligabericht mit Ordner** statt „Einlesen“ (Chrome/Edge): einmal einen Ordner wählen (z. B.
     „Oberliga 2026“), der Bericht liest alle Wettkampfdateien darin selbst und speichert Termine und kampflose Wettkämpfe als
     Datei im selben Ordner; neue Dateien der Vereine nur noch hineinlegen. Mit OneDrive/Dropbox überall derselbe Stand.
+  - **27.12.2026:** Möglichkeit 3 (Ligabericht mit Ordner) als Punkt 7 der Liste nach Beta 86 beschlossen; die App der
+    Vereine bleibt beim Browserspeicher.
   - Empfehlung: Ligabericht → Möglichkeit 3; App der Vereine → Möglichkeit 2 als Zusatz am Rechner (Wettkampf wird
     automatisch in seiner Datei aktuell gehalten, gleiches Format wie „Sichern“); iPad/iPhone unverändert („Sichern“ über
     Teilen). Die spätere Netzwerkfunktion würde „anderes Gerät/anderer Browser“ grundsätzlicher lösen.
