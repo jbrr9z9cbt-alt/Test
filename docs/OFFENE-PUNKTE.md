@@ -4,10 +4,10 @@
 
 Noch keine Punkte.
 
-## Liste nach Beta 86 – umgesetzt in Beta 87 (noch nicht veröffentlicht)
+## Liste nach Beta 86 – umgesetzt in Beta 87 (veröffentlicht 27.12.2026, Commit `8b3f90f`)
 
-Umgesetzt 27.12.2026 (Punkte 1, 2, 4–9; Punkt 3 wird nicht weiter verfolgt) im Arbeitszweig. Rückkehrpunkt: Beta 86
-(Commit `19d42c1`). Hinweise zur Umsetzung:
+Umgesetzt 27.12.2026 (Punkte 1, 2, 4–9; Punkt 3 wird nicht weiter verfolgt). Rückkehrpunkt: Beta 86 (Commit `19d42c1`).
+Live geprüft: Service Worker v87. Hinweise zur Umsetzung:
 - Punkt 2: Die Leiste steht in jeder Kachelansicht im Seitenaufbau und wird nur gezeigt, wenn die Duelle bzw. Startpaare
   nicht zusammen unter den festen oberen Bereich passen (bei jedem Aufbau und jeder Größenänderung neu gemessen; der feste
   Bereich = Kopfzeile, Menüband, ggf. Wettkampfkopf). „Niedriges Querformat“ = quer und höchstens 500 px hoch. Gemessen:
