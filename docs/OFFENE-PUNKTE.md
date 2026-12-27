@@ -25,6 +25,9 @@ Umgesetzt 27.12.2026 (Punkte 1, 2, 4–9; Punkt 3 wird nicht weiter verfolgt) im
   **Geändert 27.12.2026 (vor der Veröffentlichung):** Der Kampfrichter-Pool ist **je Liga und Jahr** getrennt (nicht ein
   Pool für beide Ligen); Verfügbarkeitstabelle und „gewünschte Anzahl“ gelten je Liga; „Namen übernehmen“ aus jedem anderen
   Pool. Kein Abgleich zwischen den Ligen – es gibt keine Terminüberschneidungen.
+  **Ergänzt 27.12.2026:** Im PDF bleiben noch nicht gewählte Felder **leer** (Stand kann sich noch ändern, kein „–“, kein
+  „kein E2“). In der Auswahl gibt es dafür „– noch offen –“ und zusätzlich „– niemand (im PDF ein Strich) –“, z. B. wenn bei
+  einem stattgefundenen Wettkampf der E2 gefehlt hat; nur dann steht im PDF ein Strich (für E1 und E2).
 
 Die Punkte im Einzelnen:
 

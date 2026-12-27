@@ -393,7 +393,8 @@ der App) bzw. im gewählten Ordner; nichts wird hochgeladen. Oben wählt man den
   (Vorjahr derselben Liga oder die andere Liga). **Verfügbarkeitstabelle:** eine Zeile je Kampfrichter, eine Spalte je
   Wettkampftag der Liga (Wettkämpfe am selben Tag teilen sich die Spalte); Klick schaltet „verfügbar ✓“, eingeteilte Tage zeigen farbig E1/E2 und
   den Heimverein (erst nach Aufheben der Einteilung abwählbar); „Einsätze“ = eingeteilt von gewünscht. **Einteilung** je
-  Wettkampf der gewählten Liga: E1 (Oberkampfrichter) und E2 (darf leer bleiben); oben die an diesem Tag verfügbaren und
+  Wettkampf der gewählten Liga: E1 (Oberkampfrichter) und E2 (darf leer bleiben) – „noch offen“ (im PDF leer, kann sich noch
+  ändern) oder „niemand“ (z. B. wenn der E2 gefehlt hat; im PDF ein Strich) oder ein Name; oben die an diesem Tag verfügbaren und
   freien Kampfrichter, darunter die übrigen; Hinweise bei fehlendem E1, „nicht verfügbar“, zweimal am selben Tag und mehr
   Einsätzen als gewünscht (die Ligen haben keine gemeinsamen Termine, deshalb kein Abgleich zwischen den Pools). Kampflose Termine ohne Einteilung. **PDF** (eine A4-Seite, wie die
   Saisonübersicht): nur die Einteilung – Datum, Beginn, Heim – Gast mit Ort, E1, E2 – als Einladung an Kampfrichter und

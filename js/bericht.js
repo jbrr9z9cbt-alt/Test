@@ -519,7 +519,9 @@
 
   // ---------- Kampfrichter-Einsatzplan ----------
   // Ein Pool je Liga und Saison (Kalenderjahr): { id, league, year, name, wanted, note, avail: { 'JJJJ-MM-TT': true } }.
-  // Die Einteilung steht am Termin: u.e1 (Oberkampfrichter), u.e2 (Kampfrichter, darf leer bleiben).
+  // Die Einteilung steht am Termin: u.e1 (Oberkampfrichter), u.e2 (Kampfrichter, darf leer bleiben). Leer = noch offen
+  // (im PDF leer, kann sich noch ändern); NOBODY = bewusst niemand (z. B. E2 hat gefehlt) – im PDF ein Strich.
+  var NOBODY = 'none';
 
   function byName(a, b) { return a.name.localeCompare(b.name); }
   function poolJudges() { return st.judges.filter(function (j) { return j.year === st.year && j.league === st.league; }).sort(byName); }
@@ -563,7 +565,8 @@
       var o = '<option value="' + esc(j.id) + '"' + (j.id === cur ? ' selected' : '') + '>' + esc(j.name) + (why ? ' (' + why + ')' : '') + '</option>';
       (why ? rest : free).push(o);
     });
-    return '<option value="">' + (role === 'e1' ? '– E1 wählen –' : '– ohne E2 –') + '</option>' + free.join('') +
+    return '<option value="">– noch offen –</option>' +
+      '<option value="' + NOBODY + '"' + (cur === NOBODY ? ' selected' : '') + '>– niemand (im PDF ein Strich) –</option>' + free.join('') +
       (rest.length ? '<optgroup label="nicht verfügbar / schon eingeteilt">' + rest.join('') + '</optgroup>' : '');
   }
 
@@ -628,12 +631,13 @@
   function planHtml() {
     var lg = leagueOf(st.league);
     var list = poolUpcoming();
-    var name = function (id) { var j = judgeById(id); return j ? esc(j.name) : '–'; };
+    // Im PDF: noch offen = leer, bewusst niemand = Strich
+    var name = function (id) { if (!id) return ''; if (id === NOBODY) return '–'; var j = judgeById(id); return j ? esc(j.name) : ''; };
     var rows = list.map(function (u) {
       return '<tr><td>' + esc(R.fmtDate(u.date)) + '</td><td>' + esc(u.time || '') + '</td>' +
         '<td class="tn"><span class="kr-fix">' + esc(R.teamName(u.homeTeamId)) + ' – ' + esc(R.teamName(u.guestTeamId)) + '</span>' +
         (u.venue ? '<span class="kr-venue">' + esc(u.venue) + '</span>' : '') + '</td>' +
-        (u.forfeit ? '<td colspan="2">kampflos</td>' : '<td class="b">' + name(u.e1) + '</td><td>' + (u.e2 ? name(u.e2) : '–') + '</td>') + '</tr>';
+        (u.forfeit ? '<td colspan="2">kampflos</td>' : '<td class="b">' + name(u.e1) + '</td><td>' + name(u.e2) + '</td>') + '</tr>';
     }).join('');
     return '<div class="print-page rp-page"><section class="print-sheet rp-plan" id="einsatzplan">' +
       '<div class="ps-head"><div class="ps-title">' + R.printLogo + '<div class="ps-titletext"><div class="ps-league">' + esc(lg.short + ' ' + st.year) + '</div>' +

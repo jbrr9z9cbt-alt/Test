@@ -95,7 +95,7 @@ module.exports = {
     const row = (i) => `#rp-kr-assign tbody tr:not(.kr-hints) >> nth=${i}`;
     // 30.01. 14:00 Stockum – La-Ki: oben die verfügbaren (Anna, Bernd), darunter Clara „nicht verfügbar“
     const opts = await r.$eval(`${'#rp-kr-assign tbody tr:not(.kr-hints)'} select[data-kr-set=e1]`, (s) => ({ top: [...s.children].filter((o) => o.tagName === 'OPTION').map((o) => o.textContent), rest: [...s.querySelectorAll('optgroup option')].map((o) => o.textContent) }));
-    assert.deepEqual(opts, { top: ['– E1 wählen –', 'Anna Alt', 'Bernd Bein'], rest: ['Clara Chor (nicht verfügbar)'] });
+    assert.deepEqual(opts, { top: ['– noch offen –', '– niemand (im PDF ein Strich) –', 'Anna Alt', 'Bernd Bein'], rest: ['Clara Chor (nicht verfügbar)'] });
     await r.selectOption(`${row(0)} >> select[data-kr-set=e1]`, A); await wait(r, 300);
     assert.match(await r.textContent(cell(A, '2027-01-30')), /E1/, 'eingeteilter Tag als E1 markiert');
     await r.click(cell(A, '2027-01-30')); await wait(r, 200);
@@ -110,11 +110,16 @@ module.exports = {
     await r.selectOption(`${row(1)} >> select[data-kr-set=e1]`, C); await wait(r, 300);
     assert.match(await r.$$eval('#rp-kr-assign tr.kr-hints', (t) => t.map((x) => x.innerText).join(' ')), /Clara Chor an diesem Tag nicht verfügbar/);
     await r.selectOption(`${row(0)} >> select[data-kr-set=e2]`, B); await wait(r, 300);
+    // 13.02.: E1 Anna, E2 bewusst niemand (z. B. hat gefehlt) → im PDF ein Strich
+    await r.selectOption(`${row(2)} >> select[data-kr-set=e1]`, A); await r.selectOption(`${row(2)} >> select[data-kr-set=e2]`, 'none'); await wait(r, 300);
     // PDF: nur die Einteilung, ohne Bemerkungen
     const plan = await r.$$eval('#einsatzplan tbody tr', (t) => t.map((x) => x.innerText.replace(/\s+/g, ' ').trim()));
     assert.equal(plan.length, 10);
     assert.match(plan[0], /^30\.01\.2027 14:00 TuS Stockum – SG La-Ki\/Gleidorf Sporthalle Stockum, Pferdebachstr\. 253, 58454 Witten Anna Alt Bernd Bein$/, plan[0]);
-    assert.match(plan[2], /– –$/, 'noch ohne Einteilung');
+    assert.match(plan[2], /Coesfeld Anna Alt –$/, 'E2 bewusst niemand: Strich – ' + plan[2]);
+    const cells = await r.$$eval('#einsatzplan tbody tr', (t) => t.map((x) => [...x.children].slice(-2).map((c) => c.textContent)));
+    assert.deepEqual(cells[3], ['', ''], 'noch offen: leer (kein „–“, kein „kein E2“)');
+    assert.deepEqual(cells[1], ['Clara Chor', ''], 'E2 noch offen: leer');
     assert.doesNotMatch(await r.textContent('#einsatzplan'), /nur samstags|von 1|verfügbar/, 'ohne Bemerkungen, Wünsche, Verfügbarkeit');
     const pdf = (await r.pdf({ preferCSSPageSize: true, printBackground: true })).toString('latin1');
     assert.equal((pdf.match(/\/Type\s*\/Page[^s]/g) || []).length, 1, 'eine Seite');
