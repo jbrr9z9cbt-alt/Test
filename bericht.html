@@ -20,8 +20,12 @@
       <img src="icons/icon.svg" alt="" width="34" height="34">
       <div><h1>Ligabericht</h1><div class="muted small" id="rp-ver"></div></div>
     </header>
-    <p class="muted rp-intro">Nur für den Ligaleiter. Alles bleibt auf diesem Rechner im Browser gespeichert, nichts wird hochgeladen.
-      Funktioniert auch ohne Internet, sobald die Seite einmal geöffnet war.</p>
+    <p class="muted rp-intro">Nur für den Ligaleiter. Alles bleibt auf diesem Rechner (im Browser bzw. im gewählten Ordner), nichts wird
+      hochgeladen. Funktioniert auch ohne Internet, sobald die Seite einmal geöffnet war.</p>
+    <div class="rp-modes" role="group" aria-label="Bereich">
+      <button type="button" class="toggle" data-rp-mode="bericht">Ligabericht</button>
+      <button type="button" class="toggle" data-rp-mode="kr">Kampfrichter-Einsatzplan</button>
+    </div>
 
     <section class="card rp-card">
       <h2>1. Liga und Saison</h2>
@@ -31,8 +35,10 @@
       </div>
     </section>
 
+    <div data-rp-show="bericht">
     <section class="card rp-card">
       <h2>2. Wettkämpfe einlesen</h2>
+      <div class="rp-folder" id="rp-folder"></div>
       <div class="rp-drop" id="rp-drop">
         <p>Sicherungsdateien der Wettkämpfe hierher ziehen<br><span class="muted small">(„Sichern“ in der Zeile auf der Seite Wettkämpfe – auch mehrere auf einmal; Gesamtsicherungen gehen auch)</span></p>
         <label class="btn">Dateien wählen …<input type="file" id="rp-files" accept=".json,application/json" multiple hidden></label>
@@ -47,12 +53,14 @@
         <label>Datum <input type="date" id="rp-up-date" required></label>
         <label>Heim <select id="rp-up-home" required></select></label>
         <label>Gast <select id="rp-up-guest" required></select></label>
+        <label>Beginn <input type="time" id="rp-up-time"></label>
+        <label class="rp-venue">Ort <input type="text" id="rp-up-venue" placeholder="Halle, Adresse"></label>
         <label>Art <select id="rp-up-kind"><option value="">Termin</option><option value="home">Heim nicht angetreten</option><option value="guest">Gast nicht angetreten</option></select></label>
         <button class="btn primary" type="submit">Hinzufügen</button>
       </form>
       <div id="rp-upcoming"></div>
       <div class="rp-row rp-gap">
-        <button class="btn" type="button" id="rp-up-save">Termine sichern</button>
+        <button class="btn" type="button" id="rp-up-save">Termine und Kampfrichter sichern</button>
         <label class="btn">Termine einlesen …<input type="file" id="rp-up-load" accept=".json,application/json" hidden></label>
         <span class="muted small">Kommt später die Datei zu einem eingetragenen Termin, wird aus der Terminzeile die Ergebniszeile.
           Ist eine Mannschaft nicht angetreten, bei „Art“ „Heim bzw. Gast nicht angetreten“ wählen: Der Wettkampf zählt dann kampflos
@@ -68,6 +76,36 @@
           Die Seitenzahlen in der Übersicht und „↑ Saisonübersicht“ sind im PDF anklickbar.</span>
       </div>
     </section>
+    </div>
+
+    <div data-rp-show="kr" hidden>
+    <section class="card rp-card">
+      <h2>2. Kampfrichter und Verfügbarkeit <span class="muted small" id="rp-kr-season"></span></h2>
+      <form class="rp-row" id="rp-kr-form">
+        <label>Name <input type="text" id="rp-kr-name" required placeholder="Vorname Nachname"></label>
+        <button class="btn primary" type="submit">Hinzufügen</button>
+        <span class="rp-kr-copy" id="rp-kr-copy"></span>
+      </form>
+      <p class="muted small">Ein Pool für beide Ligen. Klick in einen Tag schaltet „verfügbar ✓“ (z. B. nach der Umfrage); eingeteilte Tage
+        zeigen E1 bzw. E2. Spalte „Einsätze“: eingeteilt von gewünscht.</p>
+      <div id="rp-kr-table" class="rp-kr-wrap"></div>
+    </section>
+
+    <section class="card rp-card">
+      <h2>3. Einteilung <span class="muted small" id="rp-kr-league"></span></h2>
+      <p class="muted small">Die Termine (mit Beginn und Ort) werden unter „Ligabericht → 3. Kommende Wettkämpfe“ eingetragen oder eingelesen.
+        Oben in der Auswahl stehen die an diesem Tag verfügbaren und noch freien Kampfrichter. E2 darf leer bleiben.</p>
+      <div id="rp-kr-assign"></div>
+    </section>
+
+    <section class="card rp-card">
+      <h2>4. Einsatzplan als PDF</h2>
+      <div class="rp-row">
+        <button class="btn primary" type="button" id="rp-kr-print">Drucken / als PDF speichern</button>
+        <span class="muted small">Die Einteilung als Einladung an Kampfrichter und Vereine – ohne Bemerkungen, Wünsche und Verfügbarkeit.</span>
+      </div>
+    </section>
+    </div>
     <h2 class="rp-prev-h">Vorschau</h2>
   </div>
 

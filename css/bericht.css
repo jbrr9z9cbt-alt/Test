@@ -65,3 +65,51 @@ table.rb tr.open td:not(.num) { font-style: italic; }
   .rp-page { margin: 0; break-after: page; }
   .rp-page:last-child { break-after: auto; }
 }
+
+/* Bereich wählen: Ligabericht | Kampfrichter-Einsatzplan */
+.rp-modes { display: inline-flex; margin: 0 0 1rem; border: 1px solid #d4d4d4; border-radius: 10px; overflow: hidden; background: #fff; }
+.rp-modes button { border: 0; border-radius: 0; padding: .5rem 1rem; font: inherit; background: transparent; color: inherit; cursor: pointer; }
+.rp-modes button.on { background: #4a4a4a; color: #fff; font-weight: 600; }
+
+/* Ordner (Chrome/Edge) */
+.rp-folder { margin-bottom: .75rem; }
+.rp-folder p { margin: .35rem 0 0; }
+.rp-dir { font-size: .92rem; }
+
+/* Termine: Beginn und Ort */
+.rp-row label.rp-venue input { width: 18rem; }
+table.rp-up input { font-size: .9rem; padding: .2rem .35rem; }
+table.rp-up input[type=time] { width: 6.5rem; }
+table.rp-up td.rp-venue input { width: 100%; min-width: 12rem; }
+
+/* Kampfrichter und Verfügbarkeit */
+.rp-kr-wrap { overflow-x: auto; }
+.rp-kr-copy { display: inline-flex; gap: .4rem; align-items: center; }
+.rp-kr-copy select { font-size: .9rem; }
+table.rp-kr { font-size: .85rem; }
+table.rp-kr th.kr-day { text-align: center; font-size: .72rem; white-space: nowrap; }
+table.rp-kr th.kr-day small { display: block; color: #737373; }
+table.rp-kr td.kr-name, table.rp-kr th:first-child { white-space: nowrap; font-weight: 600; position: sticky; left: 0; background: var(--card, #fff); z-index: 1; }
+table.rp-kr td.kr-cell { text-align: center; cursor: pointer; min-width: 3.4rem; border-left: 1px solid #eee; user-select: none; }
+table.rp-kr td.kr-cell.av { background: #ecfdf5; color: #15803d; font-weight: 700; }
+table.rp-kr td.kr-cell.job { background: #1e63c6; color: #fff; cursor: default; }
+table.rp-kr td.kr-cell.warn { background: #b45309; color: #fff; }
+table.rp-kr td.kr-cell b { display: block; }
+table.rp-kr td.kr-cell small { display: block; font-size: .62rem; max-width: 5.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 0 auto; }
+table.rp-kr td.kr-want { white-space: nowrap; }
+table.rp-kr td.kr-want input { width: 3.2rem; font-size: .85rem; padding: .15rem .3rem; }
+table.rp-kr td.kr-want.over { color: #b45309; font-weight: 700; }
+table.rp-kr td.kr-note input { width: 9rem; font-size: .85rem; padding: .15rem .3rem; }
+/* Einsatzplan-Bereich etwas breiter (Tabelle mit allen Wettkampftagen) */
+body.rp-kr-mode .rp-wrap { max-width: 1240px; }
+
+/* Einteilung je Wettkampf */
+table.rp-assign select { max-width: 15rem; font-size: .9rem; }
+table.rp-assign tr.kr-hints td { border-top: 0; padding-top: 0; font-size: .8rem; color: #b45309; }
+table.rp-assign tr.kr-hints span { margin-right: 1rem; }
+
+/* Einsatzplan-Blatt (wie die Saisonübersicht) */
+.rp-plan table.rb td.tn { white-space: normal; }
+.rp-plan .kr-fix { display: block; font-weight: 600; }
+.rp-plan .kr-venue { display: block; font-size: 7.5pt; color: #444; }
+.rp-plan .rb-sec { margin-top: 2mm; }

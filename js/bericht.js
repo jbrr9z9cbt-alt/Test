@@ -13,7 +13,10 @@
   var esc = R.esc;
   var MATCH_FORMAT = 'turnwettkampf-match', BACKUP_FORMAT = 'turnwettkampf-backup', UP_FORMAT = 'wtb-ligabericht-termine';
 
-  var st = { records: [], teams: [], upcoming: [], league: null, year: null };
+  var st = { records: [], teams: [], upcoming: [], judges: [], league: null, year: null, mode: 'bericht', dir: null, dirOk: false };
+  // Ordner (Chrome/Edge): Wettkampfdateien darin werden selbst eingelesen; Termine und Kampfrichter stehen in dieser Datei
+  var TERMINE_FILE = 'wtb-ligabericht_TERMINE.json';
+  var FS_OK = typeof window.showDirectoryPicker === 'function';
 
   // ---------- Speicher (eigene Datenbank, unabhängig von der App) ----------
 
@@ -48,8 +51,15 @@
       });
     });
   }
-  function saveAll() {
-    return Promise.all([kvPut('records', st.records), kvPut('teams', st.teams), kvPut('upcoming', st.upcoming)]);
+  /** Im Browser speichern; mit Termine-Änderung (withTermine) zusätzlich die Termindatei im verbundenen Ordner schreiben. */
+  function saveAll(withTermine) {
+    var p = Promise.all([kvPut('records', st.records), kvPut('teams', st.teams), kvPut('upcoming', st.upcoming), kvPut('judges', st.judges)]);
+    return withTermine ? p.then(writeTermine) : p;
+  }
+
+  /** Termine (mit Beginn, Ort, kampflos, Einteilung) und Kampfrichter als eine Datei. */
+  function termineData() {
+    return { format: UP_FORMAT, version: 2, exportedAt: new Date().toISOString(), upcoming: st.upcoming, judges: st.judges };
   }
   function pref(k, v) {
     try { if (v === undefined) return localStorage.getItem('wtb-bericht-' + k); localStorage.setItem('wtb-bericht-' + k, v); } catch (e) { return null; }
@@ -99,6 +109,7 @@
     var counts = { added: 0, updated: 0, older: 0, bad: 0 }, errors = [];
     var list = Array.prototype.slice.call(files || []);
     if (!list.length) return;
+    if (st.dir && st.dirOk) return copyIntoDir(list);
     return list.reduce(function (p, f) {
       return p.then(function () {
         return f.text().then(function (text) {
@@ -136,6 +147,132 @@
       // Neu eingelesene Saison gleich anzeigen, wenn bisher keine gewählt war
       renderAll();
     });
+  }
+
+  // ---------- Ordner (Chrome/Edge): Wettkampfdateien selbst einlesen, Termine darin speichern ----------
+
+  function fileText(h) { return h.getFile().then(function (f) { return f.text(); }); }
+
+  /** Alle .json-Dateien im Ordner und in Unterordnern (zwei Ebenen) – z. B. „Oberliga 2026/…“. */
+  function listJson(dir, prefix, depth) {
+    var out = [], it = dir.values();
+    function next() {
+      return it.next().then(function (r) {
+        if (r.done) return out;
+        var e = r.value;
+        if (e.kind === 'file' && /\.json$/i.test(e.name)) out.push({ name: e.name, path: prefix + e.name, handle: e });
+        if (e.kind === 'directory' && depth < 2) return listJson(e, prefix + e.name + '/', depth + 1).then(function (sub) { out = out.concat(sub); return next(); });
+        return next();
+      });
+    }
+    return next();
+  }
+
+  /** Den verbundenen Ordner einlesen: Die Wettkämpfe sind genau die Dateien darin; die Termindatei gilt für Termine und Kampfrichter. */
+  function readDir() {
+    var counts = { added: 0, updated: 0, older: 0, bad: 0 }, errors = [], termine = null;
+    return listJson(st.dir, '', 0).then(function (files) {
+      st.records = [];
+      return files.reduce(function (p, f) {
+        return p.then(function () {
+          return fileText(f.handle).then(function (text) {
+            var data = JSON.parse(text);
+            if (f.path === TERMINE_FILE) { termine = data; return; }
+            if (data && data.format === MATCH_FORMAT) { addMatch(data.match, data.teams, f.path, counts); return; }
+            if (data && data.format === BACKUP_FORMAT && Array.isArray(data.matches)) {
+              (data.teams || []).forEach(function (t) { if (t && t.id) st.teams = st.teams.filter(function (x) { return x.id !== t.id; }).concat([t]); });
+              data.matches.forEach(function (m) { addMatch(m, null, f.path, counts); });
+              return;
+            }
+            if (SB && SB.isEncrypted(data)) errors.push(esc(f.path) + ': verschlüsselt – bitte unverschlüsselt sichern');
+          }).catch(function (e) { errors.push(esc(f.path) + ': ' + esc(e.message)); });
+        });
+      }, Promise.resolve());
+    }).then(function () {
+      if (termine && termine.format === UP_FORMAT) { st.upcoming = termine.upcoming || []; st.judges = termine.judges || []; }
+      syncTeams();
+      // Noch keine Termindatei im Ordner: die bisherigen Termine und Kampfrichter dorthin übernehmen
+      return saveAll(!termine);
+    }).then(function () {
+      var n = st.records.length;
+      msg('Ordner „' + esc(st.dir.name) + '“: ' + n + (n === 1 ? ' Wettkampf' : ' Wettkämpfe') + ' eingelesen' +
+        (counts.older ? ' (' + counts.older + ' ältere Fassung' + (counts.older === 1 ? '' : 'en') + ' übergangen)' : '') + '.' +
+        (errors.length ? '<br>Nicht eingelesen: ' + errors.join('; ') : ''), errors.length && !n);
+      renderAll();
+    });
+  }
+
+  function writeTermine() {
+    if (!st.dir || !st.dirOk) return Promise.resolve();
+    return st.dir.getFileHandle(TERMINE_FILE, { create: true }).then(function (h) { return h.createWritable(); })
+      .then(function (w) { return w.write(JSON.stringify(termineData(), null, 2)).then(function () { return w.close(); }); })
+      .catch(function (e) { msg('Termine konnten nicht im Ordner gespeichert werden: ' + esc(e.message), true); });
+  }
+
+  /** „Dateien wählen“ bzw. Hineinziehen im Ordnermodus: Dateien in den Ordner kopieren (gleicher Inhalt nur einmal), dann einlesen. */
+  function copyIntoDir(list) {
+    return list.reduce(function (p, f) {
+      return p.then(function () {
+        return f.text().then(function (text) {
+          var tryName = function (k) {
+            var name = k ? f.name.replace(/(\.json)?$/i, ' (' + (k + 1) + ').json') : f.name;
+            return st.dir.getFileHandle(name).then(function (h) {
+              return fileText(h).then(function (old) { return old === text ? null : tryName(k + 1); });
+            }, function () { return name; });
+          };
+          return tryName(0).then(function (name) {
+            if (!name) return;
+            return st.dir.getFileHandle(name, { create: true }).then(function (h) { return h.createWritable(); })
+              .then(function (w) { return w.write(text).then(function () { return w.close(); }); });
+          });
+        });
+      });
+    }, Promise.resolve()).then(readDir).catch(function (e) { msg('Dateien konnten nicht in den Ordner kopiert werden: ' + esc(e.message), true); });
+  }
+
+  function connectDir(h) {
+    st.dir = h; st.dirOk = true;
+    // Den Ordner für den nächsten Besuch merken (Chrome/Edge speichern den Zugriff im Browser)
+    return kvPut('dir', h).catch(function () {}).then(readDir);
+  }
+
+  function pickDir() {
+    window.showDirectoryPicker({ id: 'wtb-ligabericht', mode: 'readwrite' }).then(connectDir)
+      .catch(function (e) { if (!e || e.name !== 'AbortError') msg('Ordner nicht verbunden: ' + esc(e && e.message), true); });
+  }
+
+  function reconnectDir() {
+    st.dir.requestPermission({ mode: 'readwrite' }).then(function (perm) {
+      if (perm !== 'granted') { msg('Ohne Erlaubnis kann der Bericht den Ordner nicht lesen.', true); return; }
+      st.dirOk = true;
+      return readDir();
+    });
+  }
+
+  function disconnectDir() {
+    st.dir = null; st.dirOk = false;
+    kvPut('dir', null).catch(function () {});
+    msg('Ordner getrennt – der Bericht arbeitet wieder mit dem Browserspeicher (zuletzt eingelesener Stand).');
+    renderAll();
+  }
+
+  function renderFolder() {
+    var box = $('rp-folder');
+    if (!box) return;
+    if (!FS_OK) { box.innerHTML = '<p class="muted small">Mit einem Ordner arbeiten (Dateien darin selbst einlesen) geht nur in Chrome und Edge am PC bzw. Mac.</p>'; return; }
+    if (!st.dir) {
+      box.innerHTML = '<div class="rp-row"><button class="btn" type="button" data-rp-dir="pick">Ordner wählen …</button>' +
+        '<span class="muted small">Alle Wettkampfdateien in einen Ordner legen (z. B. in OneDrive): Der Bericht liest ihn beim Öffnen selbst ein und speichert Termine und Kampfrichter darin.</span></div>';
+      return;
+    }
+    box.innerHTML = st.dirOk
+      ? '<div class="rp-row"><span class="rp-dir">Ordner „<b>' + esc(st.dir.name) + '</b>“ verbunden</span>' +
+        '<button class="btn small" type="button" data-rp-dir="reload">Neu einlesen</button><button class="btn small" type="button" data-rp-dir="pick">Anderer Ordner …</button>' +
+        '<button class="btn small ghost" type="button" data-rp-dir="off">Trennen</button></div>' +
+        '<p class="muted small">Neue Dateien in den Ordner legen und „Neu einlesen“ (oder hier hineinziehen – sie werden in den Ordner kopiert). Zum Entfernen eines Wettkampfs die Datei aus dem Ordner verschieben; der Bericht löscht keine Dateien.</p>'
+      : '<div class="rp-row"><button class="btn primary" type="button" data-rp-dir="again">Ordner „' + esc(st.dir.name) + '“ wieder verbinden</button>' +
+        '<button class="btn small ghost" type="button" data-rp-dir="off">Trennen</button>' +
+        '<span class="muted small">Nach einem Neustart fragt der Browser einmal, ob der Bericht wieder auf den Ordner zugreifen darf.</span></div>';
   }
 
   // ---------- Saison: Wettkämpfe, Tabelle ----------
@@ -365,6 +502,12 @@
   }
 
   function renderPages() {
+    if (st.mode === 'kr') {
+      $('rp-pages').innerHTML = planHtml();
+      var plan = $('rp-pages').querySelector('.print-sheet');
+      if (plan) R.fitSheet(plan);
+      return;
+    }
     var rows = seasonRows();
     var html = overviewHtml(rows) + rows.filter(function (x) { return x.m; }).map(protocolPage).join('');
     var box = $('rp-pages');
@@ -372,6 +515,128 @@
     var ov = box.querySelector('.rp-ov');
     if (ov) fitOverview(ov);
     box.querySelectorAll('.print-sheet:not(.rp-ov)').forEach(function (s) { R.fitSheet(s); });
+  }
+
+  // ---------- Kampfrichter-Einsatzplan ----------
+  // Ein Pool je Saison (Kalenderjahr) für beide Ligen: { id, year, name, wanted, note, avail: { 'JJJJ-MM-TT': true } }.
+  // Die Einteilung steht am Termin: u.e1 (Oberkampfrichter), u.e2 (Kampfrichter, darf leer bleiben).
+
+  function byName(a, b) { return a.name.localeCompare(b.name); }
+  function yearJudges() { return st.judges.filter(function (j) { return j.year === st.year; }).sort(byName); }
+  function judgeById(id) { return id ? st.judges.filter(function (j) { return j.id === id; })[0] : null; }
+  function yearUpcoming() {
+    return st.upcoming.filter(function (u) { return yearOf(u.date) === st.year; })
+      .sort(function (a, b) { return a.date.localeCompare(b.date) || (a.time || '').localeCompare(b.time || ''); });
+  }
+  function leagueTag(key) { return key === 'landesliga' ? 'LL' : 'OL'; }
+  /** Einsätze eines Kampfrichters in der Saison (beide Ligen; kampflose zählen nicht). */
+  function judgeJobs(id) {
+    var out = [];
+    yearUpcoming().forEach(function (u) { if (u.forfeit) return; if (u.e1 === id) out.push({ u: u, role: 'E1' }); if (u.e2 === id) out.push({ u: u, role: 'E2' }); });
+    return out;
+  }
+  function available(j, date) { return !!(j && j.avail && j.avail[date]); }
+  function newId(p) { return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+  /** Hinweise zu einem Wettkampf: E1 fehlt, nicht verfügbar, zweimal am Tag, mehr Einsätze als gewünscht. */
+  function matchHints(u) {
+    if (u.forfeit) return [];
+    var h = [];
+    if (!u.e1) h.push('E1 fehlt');
+    ['e1', 'e2'].forEach(function (r) {
+      var j = judgeById(u[r]);
+      if (!j) return;
+      if (!available(j, u.date)) h.push(j.name + ' an diesem Tag nicht verfügbar');
+      var jobs = judgeJobs(j.id);
+      if (jobs.filter(function (x) { return x.u.date === u.date; }).length > 1) h.push(j.name + ' an diesem Tag zweimal eingeteilt');
+      if (j.wanted != null && jobs.length > j.wanted) h.push(j.name + ': mehr Einsätze als gewünscht (' + jobs.length + ' von ' + j.wanted + ')');
+    });
+    return h.filter(function (x, i) { return h.indexOf(x) === i; });
+  }
+
+  /** Auswahl E1 bzw. E2: oben die an diesem Tag verfügbaren und noch freien, darunter abgesetzt die übrigen. */
+  function judgeOptions(u, role) {
+    var cur = u[role], free = [], rest = [];
+    yearJudges().forEach(function (j) {
+      var busy = judgeJobs(j.id).some(function (x) { return x.u.date === u.date && !(x.u === u && x.role.toLowerCase() === role); });
+      var why = !available(j, u.date) ? 'nicht verfügbar' : busy ? 'an diesem Tag schon eingeteilt' : '';
+      var o = '<option value="' + esc(j.id) + '"' + (j.id === cur ? ' selected' : '') + '>' + esc(j.name) + (why ? ' (' + why + ')' : '') + '</option>';
+      (why ? rest : free).push(o);
+    });
+    return '<option value="">' + (role === 'e1' ? '– E1 wählen –' : '– ohne E2 –') + '</option>' + free.join('') +
+      (rest.length ? '<optgroup label="nicht verfügbar / schon eingeteilt">' + rest.join('') + '</optgroup>' : '');
+  }
+
+  function renderKr() {
+    var lg = leagueOf(st.league), js = yearJudges(), ups = yearUpcoming();
+    $('rp-kr-season').textContent = '(Saison ' + st.year + ', beide Ligen)';
+    $('rp-kr-league').textContent = '(' + lg.short + ' ' + st.year + ')';
+    // Namen aus einer anderen Saison übernehmen
+    var other = {};
+    st.judges.forEach(function (j) { if (j.year !== st.year) other[j.year] = (other[j.year] || 0) + 1; });
+    var ys = Object.keys(other).sort().reverse();
+    $('rp-kr-copy').innerHTML = ys.length ? '<select id="rp-kr-from" aria-label="Saison">' + ys.map(function (y) { return '<option value="' + y + '">' + y + ' (' + other[y] + ')</option>'; }).join('') +
+      '</select><button class="btn" type="button" data-kr-copy>Namen aus dieser Saison übernehmen</button>' : '';
+    // Wettkampftage der Saison (beide Ligen); Wettkämpfe am selben Tag teilen sich die Spalte
+    var days = [];
+    ups.forEach(function (u) { if (days.indexOf(u.date) < 0) days.push(u.date); });
+    var head = '<tr><th>Kampfrichter</th><th class="num" title="eingeteilt / gewünscht">Einsätze</th>' + days.map(function (d) {
+      var on = ups.filter(function (u) { return u.date === d; });
+      var tags = on.map(function (u) { return leagueTag(u.league); }).filter(function (t, i, a) { return a.indexOf(t) === i; }).join(' ');
+      return '<th class="kr-day" title="' + esc(on.map(function (u) { return R.teamName(u.homeTeamId) + ' – ' + R.teamName(u.guestTeamId) + (u.forfeit ? ' (kampflos)' : ''); }).join('\n')) + '">' +
+        esc(R.fmtDate(d).slice(0, 6)) + '<small>' + tags + '</small></th>';
+    }).join('') + '<th>Bemerkung</th><th></th></tr>';
+    var rows = js.map(function (j) {
+      var jobs = judgeJobs(j.id), over = j.wanted != null && jobs.length > j.wanted;
+      return '<tr><td class="kr-name">' + esc(j.name) + '</td>' +
+        '<td class="num kr-want' + (over ? ' over' : '') + '">' + jobs.length + ' von <input type="number" min="0" max="99" data-kr-want="' + esc(j.id) + '" value="' + (j.wanted == null ? '' : j.wanted) + '" aria-label="gewünschte Anzahl"></td>' +
+        days.map(function (d) {
+          var job = jobs.filter(function (x) { return x.u.date === d; });
+          var av = available(j, d);
+          var label = job.length ? job.map(function (x) { return '<b>' + x.role + '</b><small>' + esc(R.teamName(x.u.homeTeamId)) + '</small>'; }).join('') : av ? '✓' : '';
+          return '<td class="kr-cell' + (av ? ' av' : '') + (job.length ? ' job' : '') + (job.length > 1 || (job.length && !av) ? ' warn' : '') + '" data-kr-day="' + d + '" data-kr-id="' + esc(j.id) + '"' +
+            ' title="' + (job.length ? 'eingeteilt' : av ? 'verfügbar – Klick: nicht verfügbar' : 'Klick: verfügbar') + '">' + label + '</td>';
+        }).join('') +
+        '<td class="kr-note"><input type="text" data-kr-note="' + esc(j.id) + '" value="' + esc(j.note || '') + '" aria-label="Bemerkung"></td>' +
+        '<td class="act"><button class="btn small ghost" type="button" data-kr-del="' + esc(j.id) + '">Entfernen</button></td></tr>';
+    }).join('');
+    $('rp-kr-table').innerHTML = js.length
+      ? '<table class="rp-list rp-kr"><thead>' + head + '</thead><tbody>' + rows + '</tbody></table>' + (days.length ? '' : '<p class="muted small">Für diese Saison sind noch keine Termine eingetragen.</p>')
+      : '<p class="muted small">Für die Saison ' + st.year + ' sind noch keine Kampfrichter angelegt.</p>';
+    // Einteilung der gewählten Liga
+    var list = ups.filter(function (u) { return u.league === st.league; });
+    $('rp-kr-assign').innerHTML = list.length ? '<table class="rp-list rp-assign"><thead><tr><th>Datum</th><th>Beginn</th><th>Begegnung und Ort</th><th>E1 (Oberkampfrichter)</th><th>E2 (Kampfrichter)</th></tr></thead><tbody>' +
+      list.map(function (u) {
+        var hints = matchHints(u);
+        return '<tr><td>' + esc(R.fmtDate(u.date)) + '</td><td>' + esc(u.time || '') + '</td>' +
+          '<td>' + esc(R.teamName(u.homeTeamId)) + ' – ' + esc(R.teamName(u.guestTeamId)) + (u.venue ? '<br><span class="muted small">' + esc(u.venue) + '</span>' : '') + '</td>' +
+          (u.forfeit ? '<td colspan="2" class="muted">kampflos</td>'
+            : '<td><select data-kr-set="e1" data-kr-up="' + esc(u.id) + '" aria-label="E1">' + judgeOptions(u, 'e1') + '</select></td>' +
+              '<td><select data-kr-set="e2" data-kr-up="' + esc(u.id) + '" aria-label="E2">' + judgeOptions(u, 'e2') + '</select></td>') + '</tr>' +
+          (hints.length ? '<tr class="kr-hints"><td colspan="5">' + hints.map(function (h) { return '<span>⚠ ' + esc(h) + '</span>'; }).join('') + '</td></tr>' : '');
+      }).join('') + '</tbody></table>'
+      : '<p class="muted small">Für ' + esc(lg.short) + ' ' + st.year + ' sind noch keine Termine eingetragen (Ligabericht → 3. Kommende Wettkämpfe).</p>';
+  }
+
+  /** Einsatzplan als Blatt: nur die Einteilung (Einladung an Kampfrichter und Vereine), ohne Bemerkungen und Wünsche. */
+  function planHtml() {
+    var lg = leagueOf(st.league);
+    var list = yearUpcoming().filter(function (u) { return u.league === st.league; });
+    var name = function (id) { var j = judgeById(id); return j ? esc(j.name) : '–'; };
+    var rows = list.map(function (u) {
+      return '<tr><td>' + esc(R.fmtDate(u.date)) + '</td><td>' + esc(u.time || '') + '</td>' +
+        '<td class="tn"><span class="kr-fix">' + esc(R.teamName(u.homeTeamId)) + ' – ' + esc(R.teamName(u.guestTeamId)) + '</span>' +
+        (u.venue ? '<span class="kr-venue">' + esc(u.venue) + '</span>' : '') + '</td>' +
+        (u.forfeit ? '<td colspan="2">kampflos</td>' : '<td class="b">' + name(u.e1) + '</td><td>' + (u.e2 ? name(u.e2) : '–') + '</td>') + '</tr>';
+    }).join('');
+    return '<div class="print-page rp-page"><section class="print-sheet rp-plan" id="einsatzplan">' +
+      '<div class="ps-head"><div class="ps-title">' + R.printLogo + '<div class="ps-titletext"><div class="ps-league">' + esc(lg.short + ' ' + st.year) + '</div>' +
+      '<div class="ps-doc">Kampfrichter-Einsatzplan</div></div></div>' +
+      '<div class="ps-meta"><strong>Stand ' + esc(R.fmtDate(today())) + '</strong><br><span class="sub">' + list.length + ' Wettkämpfe</span></div></div>' +
+      '<div class="rb-sec"><div class="rb-h">Einteilung<span>E1 = Oberkampfrichter · E2 = Kampfrichter</span></div>' +
+      '<table class="rb"><thead><tr><th>Datum</th><th>Beginn</th><th>Heim – Gast · Ort</th><th>E1</th><th>E2</th></tr></thead><tbody>' +
+      (rows || '<tr><td colspan="5" class="muted">Noch keine Termine eingetragen.</td></tr>') + '</tbody></table></div>' +
+      '</section></div>';
   }
 
   // ---------- Bedienung ----------
@@ -388,6 +653,7 @@
     years[st.year] = 1;
     st.records.forEach(function (r) { if ((r.match.league || R.leagues[0].key) === st.league && yearOf(r.match.date)) years[yearOf(r.match.date)] = 1; });
     st.upcoming.forEach(function (u) { if (u.league === st.league && yearOf(u.date)) years[yearOf(u.date)] = 1; });
+    st.judges.forEach(function (j) { if (j.year) years[j.year] = 1; });
     $('rp-year').innerHTML = Object.keys(years).sort().reverse().map(function (y) { return '<option value="' + y + '"' + (+y === st.year ? ' selected' : '') + '>' + y + '</option>'; }).join('');
     $('rp-up-home').innerHTML = teamOptions($('rp-up-home').value);
     $('rp-up-guest').innerHTML = teamOptions($('rp-up-guest').value);
@@ -403,15 +669,19 @@
         return '<tr><td>' + esc(R.fmtDate(m.date)) + '</td><td>' + esc(R.teamName(m.homeTeamId)) + ' – ' + esc(R.teamName(m.guestTeamId)) +
           (m.status === 'final' ? '' : ' <span class="rp-tag">nicht abgeschlossen – zählt nicht</span>') + '</td>' +
           '<td class="num">' + result + '</td><td class="muted small">' + esc(r.file || '') + '</td>' +
-          '<td class="act"><button class="btn small ghost" type="button" data-rp-del="' + esc(m.id) + '">Entfernen</button></td></tr>';
+          '<td class="act">' + (st.dir && st.dirOk ? '<span class="muted small" title="Zum Entfernen die Datei aus dem Ordner verschieben">im Ordner</span>'
+            : '<button class="btn small ghost" type="button" data-rp-del="' + esc(m.id) + '">Entfernen</button>') + '</td></tr>';
       }).join('') + '</tbody></table>' : '<p class="muted small">Für diese Liga und Saison ist noch kein Wettkampf eingelesen.</p>';
     if (other > 0) $('rp-played').insertAdjacentHTML('beforeend', '<p class="muted small">Dazu ' + (other === 1 ? '1 Wettkampf' : other + ' Wettkämpfe') + ' anderer Ligen oder Saisons (oben auswählen).</p>');
     var up = st.upcoming.filter(function (u) { return u.league === st.league && yearOf(u.date) === st.year; })
-      .sort(function (a, b) { return a.date.localeCompare(b.date); });
-    $('rp-upcoming').innerHTML = up.length ? '<table class="rp-list"><thead><tr><th>Datum</th><th>Heim</th><th>Gast</th><th>Art</th><th></th></tr></thead><tbody>' +
+      .sort(function (a, b) { return a.date.localeCompare(b.date) || (a.time || '').localeCompare(b.time || ''); });
+    $('rp-upcoming').innerHTML = up.length ? '<table class="rp-list rp-up"><thead><tr><th>Datum</th><th>Beginn</th><th>Heim</th><th>Gast</th><th>Ort</th><th>Art</th><th></th></tr></thead><tbody>' +
       up.map(function (u) {
         var done = played.some(function (r) { return sameFixture(r.match, u); });
-        return '<tr><td>' + esc(R.fmtDate(u.date)) + '</td><td>' + esc(R.teamName(u.homeTeamId)) + '</td><td>' + esc(R.teamName(u.guestTeamId)) + '</td>' +
+        return '<tr><td>' + esc(R.fmtDate(u.date)) + '</td>' +
+          '<td><input type="time" data-rp-time="' + esc(u.id) + '" value="' + esc(u.time || '') + '" aria-label="Beginn"></td>' +
+          '<td>' + esc(R.teamName(u.homeTeamId)) + '</td><td>' + esc(R.teamName(u.guestTeamId)) + '</td>' +
+          '<td class="rp-venue"><input type="text" data-rp-venue="' + esc(u.id) + '" value="' + esc(u.venue || '') + '" placeholder="Halle, Adresse" aria-label="Ort"></td>' +
           '<td>' + (done ? '<span class="muted small">Ergebnis eingelesen</span>' : '<select data-rp-ff="' + esc(u.id) + '" aria-label="Art">' + kindOptions(u.forfeit) + '</select>') + '</td>' +
           '<td class="act"><button class="btn small ghost" type="button" data-rp-undel="' + esc(u.id) + '">Entfernen</button></td></tr>';
       }).join('') + '</tbody></table>' : '<p class="muted small">Noch keine Termine eingetragen.</p>';
@@ -422,8 +692,13 @@
   }
 
   function renderAll() {
+    document.querySelectorAll('[data-rp-mode]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-rp-mode') === st.mode); });
+    document.querySelectorAll('[data-rp-show]').forEach(function (x) { x.hidden = x.getAttribute('data-rp-show') !== st.mode; });
+    document.body.classList.toggle('rp-kr-mode', st.mode === 'kr');
     renderControls();
+    renderFolder();
     renderLists();
+    if (st.mode === 'kr') renderKr();
     renderPages();
   }
 
@@ -454,25 +729,91 @@
       var u = { id: 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), league: st.league, date: $('rp-up-date').value,
         homeTeamId: $('rp-up-home').value, guestTeamId: $('rp-up-guest').value };
       if ($('rp-up-kind').value) u.forfeit = $('rp-up-kind').value;
+      if ($('rp-up-time').value) u.time = $('rp-up-time').value;
+      if ($('rp-up-venue').value.trim()) u.venue = $('rp-up-venue').value.trim();
       if (!u.date || !u.homeTeamId || !u.guestTeamId) return;
       if (u.homeTeamId === u.guestTeamId) { msg('Heim und Gast müssen verschiedene Mannschaften sein.', true); return; }
       if (st.upcoming.some(function (x) { return sameFixture(x, u); })) { msg('Diesen Termin gibt es schon.', true); return; }
       st.upcoming.push(u);
       if (yearOf(u.date) !== st.year) { st.year = yearOf(u.date); pref('jahr', String(st.year)); }
       msg('');
-      $('rp-up-kind').value = '';
-      saveAll().then(renderAll);
+      $('rp-up-kind').value = ''; $('rp-up-time').value = ''; $('rp-up-venue').value = '';
+      saveAll(true).then(renderAll);
     });
     // Art eines Termins ändern (Termin / Heim bzw. Gast nicht angetreten)
     document.addEventListener('change', function (e) {
-      var sel = e.target.closest('[data-rp-ff]');
-      if (!sel) return;
-      st.upcoming.forEach(function (u) {
-        if (u.id !== sel.getAttribute('data-rp-ff')) return;
-        if (sel.value) u.forfeit = sel.value; else delete u.forfeit;
-      });
-      saveAll().then(renderAll);
+      var t = e.target, upOf = function (id) { return st.upcoming.filter(function (u) { return u.id === id; })[0]; };
+      var u = null;
+      if (t.matches('[data-rp-ff]')) {
+        u = upOf(t.getAttribute('data-rp-ff'));
+        if (u) { if (t.value) u.forfeit = t.value; else delete u.forfeit; }
+      } else if (t.matches('[data-rp-time]')) {
+        u = upOf(t.getAttribute('data-rp-time'));
+        if (u) { if (t.value) u.time = t.value; else delete u.time; }
+      } else if (t.matches('[data-rp-venue]')) {
+        u = upOf(t.getAttribute('data-rp-venue'));
+        if (u) { if (t.value.trim()) u.venue = t.value.trim(); else delete u.venue; }
+      } else if (t.matches('[data-kr-set]')) {
+        u = upOf(t.getAttribute('data-kr-up'));
+        if (u) { if (t.value) u[t.getAttribute('data-kr-set')] = t.value; else delete u[t.getAttribute('data-kr-set')]; }
+      } else if (t.matches('[data-kr-want]')) {
+        var j = judgeById(t.getAttribute('data-kr-want'));
+        if (j) { j.wanted = t.value === '' ? null : Math.max(0, parseInt(t.value, 10) || 0); u = true; }
+      } else if (t.matches('[data-kr-note]')) {
+        var jn = judgeById(t.getAttribute('data-kr-note'));
+        if (jn) { jn.note = t.value.trim(); u = true; }
+      }
+      if (u) saveAll(true).then(renderAll);
     });
+    document.addEventListener('click', function (e) {
+      var mode = e.target.closest('[data-rp-mode]'), dir = e.target.closest('[data-rp-dir]');
+      if (mode) { st.mode = mode.getAttribute('data-rp-mode'); pref('modus', st.mode); renderAll(); return; }
+      if (dir) {
+        var a = dir.getAttribute('data-rp-dir');
+        if (a === 'pick') pickDir(); else if (a === 'again') reconnectDir(); else if (a === 'off') disconnectDir(); else if (a === 'reload') readDir();
+        return;
+      }
+      // Verfügbarkeit umschalten (eingeteilte Tage erst nach Aufheben der Einteilung)
+      var cell = e.target.closest('[data-kr-day]');
+      if (cell) {
+        var j = judgeById(cell.getAttribute('data-kr-id')), d = cell.getAttribute('data-kr-day');
+        if (!j) return;
+        if (judgeJobs(j.id).some(function (x) { return x.u.date === d; })) { msg(esc(j.name) + ' ist an diesem Tag eingeteilt – erst die Einteilung aufheben.', true); return; }
+        j.avail = j.avail || {};
+        if (j.avail[d]) delete j.avail[d]; else j.avail[d] = true;
+        saveAll(true).then(renderAll);
+        return;
+      }
+      var kdel = e.target.closest('[data-kr-del]');
+      if (kdel) {
+        var id = kdel.getAttribute('data-kr-del'), jd = judgeById(id), jobs = judgeJobs(id).length;
+        if (jobs && !window.confirm(jd.name + ' ist ' + jobs + '× eingeteilt. Trotzdem entfernen (die Einteilung wird aufgehoben)?')) return;
+        st.upcoming.forEach(function (u) { if (u.e1 === id) delete u.e1; if (u.e2 === id) delete u.e2; });
+        st.judges = st.judges.filter(function (x) { return x.id !== id; });
+        saveAll(true).then(renderAll);
+        return;
+      }
+      if (e.target.closest('[data-kr-copy]')) {
+        var from = parseInt($('rp-kr-from').value, 10), have = yearJudges().map(function (x) { return x.name; }), n = 0;
+        st.judges.filter(function (x) { return x.year === from; }).forEach(function (x) {
+          if (have.indexOf(x.name) >= 0) return;
+          st.judges.push({ id: newId('k'), year: st.year, name: x.name, wanted: null, note: '', avail: {} }); n++;
+        });
+        msg(n + ' Name(n) aus ' + from + ' übernommen.');
+        saveAll(true).then(renderAll);
+      }
+    });
+    $('rp-kr-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var name = $('rp-kr-name').value.trim();
+      if (!name) return;
+      if (yearJudges().some(function (j) { return j.name === name; })) { msg('„' + esc(name) + '“ ist für ' + st.year + ' schon angelegt.', true); return; }
+      st.judges.push({ id: newId('k'), year: st.year, name: name, wanted: null, note: '', avail: {} });
+      $('rp-kr-name').value = '';
+      msg('');
+      saveAll(true).then(renderAll);
+    });
+    $('rp-kr-print').addEventListener('click', function () { window.print(); });
     document.addEventListener('click', function (e) {
       var del = e.target.closest('[data-rp-del]'), undel = e.target.closest('[data-rp-undel]');
       if (del) {
@@ -480,11 +821,11 @@
         saveAll().then(renderAll);
       } else if (undel) {
         st.upcoming = st.upcoming.filter(function (u) { return u.id !== undel.getAttribute('data-rp-undel'); });
-        saveAll().then(renderAll);
+        saveAll(true).then(renderAll);
       }
     });
     $('rp-up-save').addEventListener('click', function () {
-      download('wtb-ligabericht_TERMINE_' + today() + '.json', JSON.stringify({ format: UP_FORMAT, version: 1, exportedAt: new Date().toISOString(), upcoming: st.upcoming }, null, 2));
+      download('wtb-ligabericht_TERMINE_' + today() + '.json', JSON.stringify(termineData(), null, 2));
     });
     $('rp-up-load').addEventListener('change', function (e) {
       var f = e.target.files[0];
@@ -499,14 +840,22 @@
           if (u.forfeit !== 'home' && u.forfeit !== 'guest') delete u.forfeit;
           var have = st.upcoming.filter(function (x) { return sameFixture(x, u); })[0];
           if (have) {
-            // vorhandener Termin: nur die Art (kampflos) übernehmen, wenn sie sich unterscheidet
-            if ((have.forfeit || '') !== (u.forfeit || '')) { if (u.forfeit) have.forfeit = u.forfeit; else delete have.forfeit; n++; }
+            // vorhandener Termin: Art (kampflos), Beginn, Ort und Einteilung aus der Datei übernehmen, wenn sie sich unterscheiden
+            var ch = false;
+            ['forfeit', 'time', 'venue', 'e1', 'e2'].forEach(function (k) { if ((have[k] || '') !== (u[k] || '')) { if (u[k]) have[k] = u[k]; else delete have[k]; ch = true; } });
+            if (ch) n++;
             return;
           }
           st.upcoming.push(u); n++;
         });
-        msg(n + ' Termin(e) eingelesen.');
-        return saveAll().then(renderAll);
+        // Kampfrichter (ab Version 2 der Termindatei): gleiche Kennung ersetzt, neue kommen dazu
+        var k = 0;
+        (Array.isArray(data.judges) ? data.judges : []).forEach(function (j) {
+          if (!j || !j.id || !j.name || !j.year) return;
+          st.judges = st.judges.filter(function (x) { return x.id !== j.id; }).concat([j]); k++;
+        });
+        msg(n + ' Termin(e)' + (k ? ' und ' + k + ' Kampfrichter' : '') + ' eingelesen.');
+        return saveAll(true).then(renderAll);
       }).catch(function (err) { msg(esc(err.message), true); });
     });
     $('rp-print').addEventListener('click', function () { window.print(); });
@@ -517,15 +866,26 @@
   // Offline: derselbe Service Worker wie die App (hält auch diese Seite im Speicher). Updates bestätigt man in der App.
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function () { /* ohne Offline-Speicher weiter */ });
 
-  Promise.all([kvGet('records'), kvGet('teams'), kvGet('upcoming')]).then(function (v) {
+  Promise.all([kvGet('records'), kvGet('teams'), kvGet('upcoming'), kvGet('judges'), kvGet('dir').catch(function () { return null; })]).then(function (v) {
     st.records = (v[0] || []).map(function (r) { r.match = R.prepare(r.match); return r; });
     st.teams = v[1] || [];
     st.upcoming = v[2] || [];
+    st.judges = v[3] || [];
+    st.dir = FS_OK && v[4] && v[4].kind === 'directory' && typeof v[4].queryPermission === 'function' ? v[4] : null;
     syncTeams();
     st.league = pref('liga') && R.leagues.some(function (l) { return l.key === pref('liga'); }) ? pref('liga') : R.leagues[0].key;
     st.year = parseInt(pref('jahr'), 10) || new Date().getFullYear();
+    st.mode = pref('modus') === 'kr' ? 'kr' : 'bericht';
     wire();
     renderAll();
+    // Gemerkter Ordner: ist der Zugriff noch erlaubt, gleich einlesen – sonst „wieder verbinden“ anbieten
+    if (st.dir && st.dir.queryPermission) {
+      st.dir.queryPermission({ mode: 'readwrite' }).then(function (perm) {
+        st.dirOk = perm === 'granted';
+        if (st.dirOk) return readDir();
+        renderFolder();
+      }).catch(function () { renderFolder(); });
+    }
   }).catch(function (e) {
     document.body.insertAdjacentHTML('afterbegin', '<div class="banner danger">Ligabericht konnte nicht starten: ' + esc(e.message) + '</div>');
   });
