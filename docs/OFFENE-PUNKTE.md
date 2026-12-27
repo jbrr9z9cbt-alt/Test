@@ -118,6 +118,29 @@
      Moritz Albuschat auch bei TZ Bochum-Witten in der Oberliga.
    - Die Termine kommen nicht in die App der Vereine, sondern in den Ligabericht (Termindatei, mit Uhrzeit und Ort sobald
      es dafür Felder gibt – siehe Planung Kampfrichter-Einsatzplan). Browser-Tests mit den neuen Mannschaften anpassen.
+9. **Kampfrichter-Einsatzplan** (beschlossen 27.12.2026 nach Planung): Werkzeug für den Ligaleiter, als zweiter Bereich im
+   Ligabericht („Ligabericht | Kampfrichter-Einsatzplan“), mit denselben Terminen.
+   - **Termine bekommen Beginn (Uhrzeit) und Ort** (Halle und Adresse in einem Feld; in den Termindaten `time` = „15:00“,
+     `venue` = Text). Eingabe bei „Kommende Wettkämpfe“ und über die Termindatei. Kampflose Termine erscheinen als
+     „kampflos“ ohne Kampfrichter.
+   - **Ein gemeinsamer Pool für beide Ligen**, je Saison (Kalenderjahr) neu angelegt, nur mit Namen; dazu je Kampfrichter
+     „gewünschte Anzahl“ (für beide Ligen zusammen) und „Bemerkung“. „Aus anderer Saison übernehmen …“ holt nur die Namen.
+     Keine Kennzeichnung, wer E1 sein kann (weiß der Ligaleiter selbst).
+   - **Verfügbarkeitstabelle:** eine Zeile je Kampfrichter, eine Spalte je Wettkampftag der Saison (beide Ligen, mit
+     Kennzeichen OL/LL; Wettkämpfe am selben Tag teilen sich die Spalte). Klick schaltet „verfügbar ✓“; eingeteilte Tage
+     zeigen farbig **E1**/**E2** und den Heimverein (abwählen erst nach Aufheben der Einteilung). Spalte „eingeteilt /
+     gewünscht“, hervorgehoben bei mehr Einsätzen als gewünscht; Spalte „Bemerkung“.
+   - **Einteilung je Wettkampf:** Datum, Beginn, Heim – Gast, Ort, Auswahl **E1 (Oberkampfrichter)** und **E2
+     (Kampfrichter)**. Oben die an diesem Tag verfügbaren und noch freien Kampfrichter, darunter abgesetzt die übrigen
+     („nicht verfügbar“ bzw. „an diesem Tag schon eingeteilt“, auch in der anderen Liga). **E2 darf leer bleiben.**
+     Hinweise bei: Wettkampf ohne E1, Kampfrichter zweimal am selben Tag, mehr Einsätze als gewünscht, Einteilung trotz
+     „nicht verfügbar“.
+   - **PDF = Einladung an Kampfrichter und Vereine** (je Liga und Saison, gestaltet wie die Saisonübersicht, eine A4-Seite):
+     nur die Einteilung – Datum, Beginn, Heim – Gast, Ort, E1, E2. **Ohne Bemerkungen, Wünsche und Verfügbarkeit.**
+   - **Speichern:** im Browser wie der Ligabericht, dazu „Sichern / Einlesen“; mit Punkt 7 automatisch als Datei im
+     Saisonordner (Kampfrichter, Verfügbarkeit, Einteilung zusammen mit den Terminen).
+   - Aufwand etwa eine eigene Beta-Runde, nach oder zusammen mit Punkt 7. Browser-Tests für Tabelle, Einteilung mit
+     Hinweisen und PDF.
 
 ## Liste nach Beta 85 – umgesetzt in Beta 86 (veröffentlicht 22.11.2026, Commit `19d42c1`)
 
