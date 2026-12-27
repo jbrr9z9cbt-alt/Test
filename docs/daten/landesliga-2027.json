@@ -1,0 +1,166 @@
+{
+ "quelle": "Wettkampfterminplan und namentliche Meldungen Landesliga-Saison 2027 (Beauftragter für Ligawesen Männer WTB, Schreiben vom 18.12.2026)",
+ "hinweis": "Turner in der gemeldeten Reihenfolge = Startnummer 1, 2, …; Namen als „Nachname, Vorname“. Termine mit Beginn (Einturnen eine Stunde vorher) und Ort.",
+ "mannschaften": [
+  {
+   "id": "L6",
+   "name": "SG Coesfeld",
+   "turner": [
+    "Sandscheper, Simon",
+    "König, Koray",
+    "Hillers, Joachim",
+    "Kondring, Daniel",
+    "Jakob, Tim",
+    "Aydin, Kudret",
+    "Gunt, Martin",
+    "Kühn, Lian",
+    "Lütke-Brochtrup, Mattis",
+    "Werenbeck-Ueding, Vincent",
+    "Linke, Michael",
+    "Fries, David",
+    "Bitter, Danil"
+   ]
+  },
+  {
+   "id": "L3",
+   "name": "TV Jahn Plettenberg",
+   "turner": [
+    "Schüßler, Philip",
+    "Grewe, Jan",
+    "Heßmer, Carl",
+    "Rentrop, Sebastian",
+    "Fischer, Dennis",
+    "Wicker, Jan",
+    "Schmellenkamp, Jonas",
+    "Föste, Jannis",
+    "Grote, Linus",
+    "Brill, Jonas",
+    "Wiedemann, Tyler",
+    "Mahola, Denys",
+    "Sosna, Damian",
+    "Becker, Marlon"
+   ]
+  },
+  {
+   "id": "L5",
+   "name": "TuS Stockum",
+   "turner": [
+    "Davidovich, Daniel",
+    "Dorsch, Anthony",
+    "Schiller, Louis",
+    "Tisetzki, Roman",
+    "Albuschat, Moritz",
+    "Heiler, Ben",
+    "Kliem, Leon",
+    "Lokas, Gabriel",
+    "Werner, Patrick"
+   ]
+  },
+  {
+   "id": "L2",
+   "name": "TuS Leopoldshöhe 2",
+   "turner": [
+    "Rößler, Diego",
+    "Apelt, Tim",
+    "Bieberstein, Matthias",
+    "Fiß, Arne",
+    "Zimmermann, Jan",
+    "Bahourmi, Lewis",
+    "Sorin, Daniel",
+    "Cech, David",
+    "Schubert, Damian",
+    "Koch, Mika"
+   ]
+  },
+  {
+   "id": "L7",
+   "name": "SG La-Ki/Gleidorf",
+   "turner": [
+    "Krämer, Bastian",
+    "Wüllner, Jannik",
+    "Wilmes, Jakob",
+    "Rosenkranz, Ricardo",
+    "Wolf, Moritz",
+    "Harnacke, Roland",
+    "Gleissner, Jan",
+    "Gertner, Jan",
+    "Kaiser, Daniel",
+    "Gehle, Anton",
+    "Wilmes, Jonathan",
+    "Boike, Eric"
+   ]
+  }
+ ],
+ "termine": [
+  {
+   "datum": "2027-01-30",
+   "beginn": "15:00",
+   "heim": "L2",
+   "gast": "L3",
+   "ort": "Turnhalle Grundschule Nord, Schulstr.21, 33818 Leopoldshöhe"
+  },
+  {
+   "datum": "2027-01-30",
+   "beginn": "14:00",
+   "heim": "L5",
+   "gast": "L7",
+   "ort": "Sporthalle Stockum, Pferdebachstr. 253, 58454 Witten"
+  },
+  {
+   "datum": "2027-02-13",
+   "beginn": "15:00",
+   "heim": "L6",
+   "gast": "L5",
+   "ort": "Schulzentrum Halle 1, Holtwicker Str.6, 48653 Coesfeld"
+  },
+  {
+   "datum": "2027-02-20",
+   "beginn": "15:00",
+   "heim": "L6",
+   "gast": "L7",
+   "ort": "Jakobisporthalle, Franz-Darpe-Str. 13, 48653 Coesfeld"
+  },
+  {
+   "datum": "2027-03-06",
+   "beginn": "15:00",
+   "heim": "L2",
+   "gast": "L7",
+   "ort": "Turnhalle Grundschule Nord, Schulstr.21, 33818 Leopoldshöhe"
+  },
+  {
+   "datum": "2027-03-06",
+   "beginn": "15:00",
+   "heim": "L3",
+   "gast": "L5",
+   "ort": "Turnhalle 2, Schulzentrum Böddinghausen, Albert Schweitzer Str., 58840 Plettenberg"
+  },
+  {
+   "datum": "2027-03-13",
+   "beginn": "13:00",
+   "heim": "L6",
+   "gast": "L2",
+   "ort": "Jakobisporthalle, Franz-Darpe-Str. 13, 48653 Coesfeld"
+  },
+  {
+   "datum": "2027-04-10",
+   "beginn": "15:00",
+   "heim": "L3",
+   "gast": "L6",
+   "ort": "Turnhalle 2, Schulzentrum Böddinghausen, Albert Schweitzer Str., 58840 Plettenberg"
+  },
+  {
+   "datum": "2027-04-17",
+   "beginn": "15:00",
+   "heim": "L7",
+   "gast": "L3",
+   "ort": "Turnhalle Grundschule, Schulstraße, 57392 Gleidorf"
+  },
+  {
+   "datum": "2027-04-17",
+   "beginn": "15:00",
+   "heim": "L2",
+   "gast": "L5",
+   "ort": "Turnhalle Grundschule Nord, Schulstr.21, 33818 Leopoldshöhe"
+  }
+ ]
+}

@@ -104,6 +104,20 @@
      fragt Chrome einmal, ob der Bericht wieder auf den Ordner zugreifen darf.
    - Browser-Test (Ordnerzugriff im Test nachgestellt): Einlesen aus dem Ordner, neuere Datei gewinnt, Termine landen als
      Datei im Ordner, Entfernen löscht keine Datei.
+8. **Mannschaftslisten Landesliga Saison 2027** (beschlossen 27.12.2026; Quelle: Terminplan und namentliche Meldungen vom
+   18.12.2026, ausgelesen in `docs/daten/landesliga-2027.json`). **Vor dem 30.01.2027 veröffentlichen** (erster Wettkampftag).
+   - **Fünf Mannschaften:** L6 SG Coesfeld (13 Turner), L3 TV Jahn Plettenberg (14), L5 TuS Stockum (9), L2 TuS
+     Leopoldshöhe 2 (10), L7 **„SG La-Ki/Gleidorf“** (kurzer Name, bisher „SG Langenei-Kickenbach/Gleidorf“; 12 Turner).
+   - **Turner in der gemeldeten Reihenfolge** mit den Startnummern 1, 2, … als „Nachname, Vorname“ (Liste in der Datei
+     oben; z. B. Coesfeld 1 Sandscheper, Simon … 13 Bitter, Danil).
+   - **TSV Kierspe 2 (L1) und SG Wünnenberg/Elsen (L4)** turnen 2027 nicht in der Landesliga: unter `formerTeams` wie
+     Langenei in der Oberliga (keine Auswahl, nicht in der Tabelle, ältere Wettkämpfe behalten den Namen).
+   - Turnerlisten-Version der Landesliga erhöhen: Selbst eingetragene Landesliga-Namen auf den Geräten werden durch die
+     neue Liste ersetzt; erfasste Wettkämpfe bleiben unverändert.
+   - Nur zur Info (für die App ohne Bedeutung): Koray König steht auch bei KTV Dortmund, Louis Schiller, Roman Tisetzki und
+     Moritz Albuschat auch bei TZ Bochum-Witten in der Oberliga.
+   - Die Termine kommen nicht in die App der Vereine, sondern in den Ligabericht (Termindatei, mit Uhrzeit und Ort sobald
+     es dafür Felder gibt – siehe Planung Kampfrichter-Einsatzplan). Browser-Tests mit den neuen Mannschaften anpassen.
 
 ## Liste nach Beta 85 – umgesetzt in Beta 86 (veröffentlicht 22.11.2026, Commit `19d42c1`)
 
