@@ -1,5 +1,5 @@
 'use strict';
-const { assert, OL, wait, newMatch, pickGymnast } = require('./helpers');
+const { assert, OL, wait, text, newMatch, pickGymnast } = require('./helpers');
 
 module.exports = {
   async 'D-Note-Rechner: Hinweis bei fehlenden Elementgruppen, Übernahme der D-Note'({ base, context }) {
@@ -100,6 +100,40 @@ module.exports = {
     await p.click('#score-dlg [data-action=dc-field][data-dc=EG]');
     for (const k of ['1', '1', '1']) await p.click(`#score-dlg [data-action=dc-key][data-k="${k}"]`);
     assert.equal(await width('#score-dlg .dc-win .sd-pad'), d0, 'Rechner-Tastatur bleibt ' + d0 + ' px breit');
+  },
+
+  async 'Wertungsfenster am Handy: [Sturz] [Abbrechen] [Freigeben] in einer Zeile, Zahlentastatur bleibt an ihrer Stelle'({ base, context }) {
+    const { devices } = require('playwright');
+    for (const dev of [devices['iPhone 13'], devices['iPhone 15 Pro Max'], { viewport: { width: 360, height: 700 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 }]) {
+      const p = await (await context(dev)).newPage();
+      await newMatch(p, base, OL, { keypad: 'auto' });
+      const open = async (app) => {
+        await p.click(`[data-action=tab][data-tab=${app}]`); await wait(p, 200);
+        await p.click(`[data-action=score-open][data-app=${app}][data-duel="0"][data-side=home]`); await p.waitForSelector('#score-dlg .sd-win');
+        await pickGymnast(p); await wait(p, 200);
+        return p.$eval('#score-dlg .sd-keys', (e) => Math.round(e.getBoundingClientRect().top));
+      };
+      const close = async () => { await p.click('#score-dlg [data-action=sd-cancel]'); await wait(p, 300); };
+      const kFX = await open('FX'); await close();
+      const kSR = await open('SR');
+      const row = await p.$eval('#score-dlg .sd-btns', (r) => ({ fits: r.scrollWidth <= r.clientWidth + 1,
+        btn: [...r.querySelectorAll('button')].map((b) => b.textContent.trim() + (b.scrollWidth > b.clientWidth + 1 ? '…' : '')),
+        sturz: Math.round(r.querySelector('.timer-btn').getBoundingClientRect().width), rest: Math.round(r.querySelector('[data-action=sd-cancel]').getBoundingClientRect().width) }));
+      assert.equal(await p.$('#score-dlg .sd-head .timer-btn'), null, 'nicht mehr oben rechts');
+      assert.deepEqual(row.btn, ['Sturz', 'Abbrechen', 'Freigeben'], 'eine Zeile mit kurzen Beschriftungen');
+      assert.ok(row.fits && row.sturz < row.rest, 'passt, „Sturz“ kleiner: ' + JSON.stringify(row));
+      assert.equal(kSR, kFX, 'Zahlentastatur an derselben Stelle wie an einem Gerät ohne „Sturz“');
+      await p.click('#score-dlg [data-action=fall-timer]'); await wait(p, 1200);
+      const run = await p.$eval('#score-dlg .sd-btns', (r) => { const a = r.getBoundingClientRect(), t = r.querySelector('.timer-btn').getBoundingClientRect(); return { cover: t.left <= a.left + 1 && t.right >= a.right - 1, text: r.querySelector('.timer-btn').textContent }; });
+      assert.ok(run.cover && /Stopp/.test(run.text), 'laufender Sturz über der ganzen Zeile: ' + JSON.stringify(run));
+      assert.equal(await p.$eval('#score-dlg .sd-keys', (e) => Math.round(e.getBoundingClientRect().top)), kFX, 'Tastatur bleibt während des Laufs stehen');
+      await p.click('#score-dlg [data-action=fall-timer]'); await wait(p, 300);
+    }
+    // Laptop: Beschriftung wie bisher
+    const q = await (await context()).newPage();
+    await newMatch(q, base, OL);
+    await q.click('[data-action=score-open][data-app=FX][data-duel="0"][data-side=home]'); await q.waitForSelector('#score-dlg .sd-win');
+    assert.equal(await text(q, '#score-dlg [data-action=sd-release]'), 'Wertung freigeben');
   },
 
   async 'Zahlentastatur: Tastenton je Gerät einstellbar, Grundeinstellung aus'({ base, context }) {

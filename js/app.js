@@ -3545,9 +3545,10 @@
     var color = sideColor(m, g.sideKey);
     // Per Tab erreichbar sind nur Turner, Notenfelder, Stand und „Wertung freigeben“ (Esc = Abbrechen).
     var timer = FALL_TIMER_APPARATUS.indexOf(a) >= 0 ? fallButton(m, a, g.idx, g.sideKey, sideShown(m, a, g.idx, g.sideKey) || !!g.draft.dns) : '';
-    // Laptop und Tablet: Sturz-Timer in der Knopfzeile links neben „Abbrechen“; am Handy (hoch und quer) oben rechts,
-    // damit die Zahlentastatur dort an ihrer Stelle bleibt (wie im D-Note-Rechner).
-    var timerInRow = TIMER_ROW_MQ.matches;
+    // „Sturz“ steht überall in der Knopfzeile links neben „Abbrechen“ (am Handy seit Beta 87; die Kopfzeile behält ihre
+    // Höhe, die Zahlentastatur bleibt an ihrer Stelle). Am Handy (unter 561 × 501 px) kurze Beschriftungen, damit alle drei
+    // Knöpfe in eine Zeile passen.
+    var phoneBtns = !TIMER_ROW_MQ.matches;
     // Mit Zahlentastatur sind die Felder Schaltflächen (iOS behandelt Tipps auf schreibgeschützte Eingabefelder unzuverlässig).
     var field = function (f) {
       var v = g.text[f] || '';
@@ -3564,7 +3565,7 @@
     var set = keypadSetting();
     var opt = function (v, l) { return '<option value="' + v + '"' + (set === v ? ' selected' : '') + '>' + l + '</option>'; };
     return '<div class="sd-backdrop"><div class="sd-win' + (kp ? ' kp' : '') + '" role="dialog" aria-modal="true" aria-label="Wertung" tabindex="-1" style="--team:' + color.hex + ';--team-fg:' + color.fg + '">' +
-      '<div class="sd-main"><div class="sd-head"><span class="sd-where">' + dlgWhere(m, g) + '</span>' + (timerInRow ? '' : timer) + '</div>' +
+      '<div class="sd-main"><div class="sd-head"><span class="sd-where">' + dlgWhere(m, g) + '</span></div>' +
       '<div class="sd-gym"><span class="sd-tag">' + teamHtml(g.sideKey === 'home' ? m.homeTeamId : m.guestTeamId) + '</span>' +
       '<select class="sd-gsel" data-dlg="gymnast" aria-label="Turner">' + gymnastOptions(m, a, g.idx, g.sideKey, g.draft) + '</select></div>' +
       '<div class="sd-fields" style="--n:' + n + '">' + fs.map(field).join('') + bonus + field('nd') + '</div>' +
@@ -3572,8 +3573,10 @@
       '<span class="sd-n">' + (classic ? '' : '<span class="pv" data-dlg-out="pvbox" title="Vorschau: Scorepunkte des Duells">Duell <b data-dlg-out="prev"></b></span>') +
       '<span>E-Note <b data-dlg-out="enote"></b></span><span class="fin">Endnote <b data-dlg-out="final"></b></span></span></div>' +
       '<div class="sd-hint" data-dlg-out="hint"></div>' +
-      '<div class="sd-btns">' + (timerInRow ? timer : '') + '<button type="button" class="btn" tabindex="-1" data-action="sd-cancel">Abbrechen</button>' +
-      '<button type="button" class="btn primary" data-action="sd-release">' + (g.withdraw ? 'Wertung zurücknehmen' : g.correction ? 'Korrektur freigeben' : 'Wertung freigeben') + '</button></div>' +
+      '<div class="sd-btns">' + timer + '<button type="button" class="btn" tabindex="-1" data-action="sd-cancel">Abbrechen</button>' +
+      '<button type="button" class="btn primary" data-action="sd-release">' + (phoneBtns
+        ? (g.withdraw ? 'Zurücknehmen' : g.correction ? 'Korrektur' : 'Freigeben')
+        : (g.withdraw ? 'Wertung zurücknehmen' : g.correction ? 'Korrektur freigeben' : 'Wertung freigeben')) + '</button></div>' +
       '<div class="sd-set"><label>Zahlentastatur <select tabindex="-1" data-dlg="keypad">' + opt('auto', 'automatisch') + opt('on', 'immer') + opt('off', 'nie') + '</select></label>' +
       (kp ? '<label class="sd-snd"><input type="checkbox" tabindex="-1" data-dlg="keysound"' + (keySoundOn() ? ' checked' : '') + '> Tastenton</label>' : '') + '</div>' +
       '</div>' + (kp ? keypadHtml('sd') : '') + '</div></div>' + (g.calc ? calcHtml(m) : '');

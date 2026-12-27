@@ -1471,3 +1471,12 @@ html.unit-snap #apparatus-panel { margin-bottom: calc(1rem + var(--unit-tail, 0p
   .duel-actions { grid-column: 2; grid-row: auto; align-self: end; padding: 0 .35rem .2rem 0; }
   .duel-actions .changed { flex-basis: auto; max-width: 8.5rem; line-height: 1.2; }
 }
+
+/* ---------- Wertungsfenster am Handy (unter 561 × 501 px): [Sturz] [Abbrechen] [Freigeben] in einer Zeile ----------
+   „Sturz“ etwas kleiner als die anderen Knöpfe; läuft er, legt er sich über die ganze Knopfzeile (dann gibt es nur Stopp
+   oder Ablauf). Die Kopfzeile behält ihre Höhe, damit die Zahlentastatur an ihrer Stelle bleibt. */
+@media (max-width: 560px), (max-height: 500px) {
+  .sd-btns { position: relative; gap: .45rem; }
+  .sd-btns .timer-btn { flex: none; padding-left: .75rem; padding-right: .75rem; }
+  .sd-btns .timer-btn.t-fall1, .sd-btns .timer-btn.t-fall2 { position: absolute; inset: 0; z-index: 2; width: auto; }
+}
