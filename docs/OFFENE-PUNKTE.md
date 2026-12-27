@@ -22,6 +22,9 @@ Umgesetzt 27.12.2026 (Punkte 1, 2, 4–9; Punkt 3 wird nicht weiter verfolgt) im
   Ordner gehen sie weiter.
 - Punkt 9: Kampfrichter und Einteilung stehen in der Termindatei (Version 2) bzw. im Ordner in
   `wtb-ligabericht_TERMINE.json`. Die Termindatei Landesliga 2027 (`docs/daten/`) hat schon Beginn und Ort.
+  **Geändert 27.12.2026 (vor der Veröffentlichung):** Der Kampfrichter-Pool ist **je Liga und Jahr** getrennt (nicht ein
+  Pool für beide Ligen); Verfügbarkeitstabelle und „gewünschte Anzahl“ gelten je Liga; „Namen übernehmen“ aus jedem anderen
+  Pool. Kein Abgleich zwischen den Ligen – es gibt keine Terminüberschneidungen.
 
 Die Punkte im Einzelnen:
 

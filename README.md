@@ -388,14 +388,14 @@ der App) bzw. im gewählten Ordner; nichts wird hochgeladen. Oben wählt man den
     „↑ Saisonübersicht“ (anklickbar). Eingepasst wird jedes Protokoll (auch beim Druck aus der App) seit Beta 87 auf 266 statt
     277 mm (rund 11 mm Reserve, weil der Druck je nach Rechner etwas höher ausfallen kann) und nach dem Verbreitern jedes Mal
     neu gemessen – so enden alle gleich knapp, gleich volle Protokolle haben dieselbe Schriftgröße.
-- **Kampfrichter-Einsatzplan** (seit Beta 87): ein Kampfrichter-Pool je Saison (Kalenderjahr) für beide Ligen, nur mit Namen,
-  dazu „gewünschte Anzahl“ (beide Ligen zusammen) und „Bemerkung“; „Namen aus dieser Saison übernehmen“ holt die Namen einer
-  anderen Saison. **Verfügbarkeitstabelle:** eine Zeile je Kampfrichter, eine Spalte je Wettkampftag (beide Ligen, OL/LL;
-  Wettkämpfe am selben Tag teilen sich die Spalte); Klick schaltet „verfügbar ✓“, eingeteilte Tage zeigen farbig E1/E2 und
+- **Kampfrichter-Einsatzplan** (seit Beta 87): ein Kampfrichter-Pool **je Liga und Saison** (Kalenderjahr; oben gewählt),
+  nur mit Namen, dazu „gewünschte Anzahl“ und „Bemerkung“; „Namen übernehmen“ holt die Namen aus einem anderen Pool
+  (Vorjahr derselben Liga oder die andere Liga). **Verfügbarkeitstabelle:** eine Zeile je Kampfrichter, eine Spalte je
+  Wettkampftag der Liga (Wettkämpfe am selben Tag teilen sich die Spalte); Klick schaltet „verfügbar ✓“, eingeteilte Tage zeigen farbig E1/E2 und
   den Heimverein (erst nach Aufheben der Einteilung abwählbar); „Einsätze“ = eingeteilt von gewünscht. **Einteilung** je
   Wettkampf der gewählten Liga: E1 (Oberkampfrichter) und E2 (darf leer bleiben); oben die an diesem Tag verfügbaren und
-  freien Kampfrichter, darunter die übrigen; Hinweise bei fehlendem E1, „nicht verfügbar“, zweimal am selben Tag (auch über
-  beide Ligen) und mehr Einsätzen als gewünscht. Kampflose Termine ohne Einteilung. **PDF** (eine A4-Seite, wie die
+  freien Kampfrichter, darunter die übrigen; Hinweise bei fehlendem E1, „nicht verfügbar“, zweimal am selben Tag und mehr
+  Einsätzen als gewünscht (die Ligen haben keine gemeinsamen Termine, deshalb kein Abgleich zwischen den Pools). Kampflose Termine ohne Einteilung. **PDF** (eine A4-Seite, wie die
   Saisonübersicht): nur die Einteilung – Datum, Beginn, Heim – Gast mit Ort, E1, E2 – als Einladung an Kampfrichter und
   Vereine, ohne Bemerkungen, Wünsche und Verfügbarkeit.
 - Technik: Die Seite lädt `js/app.js` im **Berichtsmodus** (`window.WTB_REPORT`): Die App startet dann nicht, stellt aber

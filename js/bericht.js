@@ -518,21 +518,21 @@
   }
 
   // ---------- Kampfrichter-Einsatzplan ----------
-  // Ein Pool je Saison (Kalenderjahr) für beide Ligen: { id, year, name, wanted, note, avail: { 'JJJJ-MM-TT': true } }.
+  // Ein Pool je Liga und Saison (Kalenderjahr): { id, league, year, name, wanted, note, avail: { 'JJJJ-MM-TT': true } }.
   // Die Einteilung steht am Termin: u.e1 (Oberkampfrichter), u.e2 (Kampfrichter, darf leer bleiben).
 
   function byName(a, b) { return a.name.localeCompare(b.name); }
-  function yearJudges() { return st.judges.filter(function (j) { return j.year === st.year; }).sort(byName); }
+  function poolJudges() { return st.judges.filter(function (j) { return j.year === st.year && j.league === st.league; }).sort(byName); }
   function judgeById(id) { return id ? st.judges.filter(function (j) { return j.id === id; })[0] : null; }
-  function yearUpcoming() {
-    return st.upcoming.filter(function (u) { return yearOf(u.date) === st.year; })
+  /** Termine der gewählten Liga und Saison. */
+  function poolUpcoming() {
+    return st.upcoming.filter(function (u) { return u.league === st.league && yearOf(u.date) === st.year; })
       .sort(function (a, b) { return a.date.localeCompare(b.date) || (a.time || '').localeCompare(b.time || ''); });
   }
-  function leagueTag(key) { return key === 'landesliga' ? 'LL' : 'OL'; }
-  /** Einsätze eines Kampfrichters in der Saison (beide Ligen; kampflose zählen nicht). */
+  /** Einsätze eines Kampfrichters in Liga und Saison (kampflose zählen nicht). */
   function judgeJobs(id) {
     var out = [];
-    yearUpcoming().forEach(function (u) { if (u.forfeit) return; if (u.e1 === id) out.push({ u: u, role: 'E1' }); if (u.e2 === id) out.push({ u: u, role: 'E2' }); });
+    poolUpcoming().forEach(function (u) { if (u.forfeit) return; if (u.e1 === id) out.push({ u: u, role: 'E1' }); if (u.e2 === id) out.push({ u: u, role: 'E2' }); });
     return out;
   }
   function available(j, date) { return !!(j && j.avail && j.avail[date]); }
@@ -557,7 +557,7 @@
   /** Auswahl E1 bzw. E2: oben die an diesem Tag verfügbaren und noch freien, darunter abgesetzt die übrigen. */
   function judgeOptions(u, role) {
     var cur = u[role], free = [], rest = [];
-    yearJudges().forEach(function (j) {
+    poolJudges().forEach(function (j) {
       var busy = judgeJobs(j.id).some(function (x) { return x.u.date === u.date && !(x.u === u && x.role.toLowerCase() === role); });
       var why = !available(j, u.date) ? 'nicht verfügbar' : busy ? 'an diesem Tag schon eingeteilt' : '';
       var o = '<option value="' + esc(j.id) + '"' + (j.id === cur ? ' selected' : '') + '>' + esc(j.name) + (why ? ' (' + why + ')' : '') + '</option>';
@@ -568,23 +568,29 @@
   }
 
   function renderKr() {
-    var lg = leagueOf(st.league), js = yearJudges(), ups = yearUpcoming();
-    $('rp-kr-season').textContent = '(Saison ' + st.year + ', beide Ligen)';
+    var lg = leagueOf(st.league), js = poolJudges(), ups = poolUpcoming();
+    $('rp-kr-season').textContent = '(' + lg.short + ' ' + st.year + ')';
     $('rp-kr-league').textContent = '(' + lg.short + ' ' + st.year + ')';
-    // Namen aus einer anderen Saison übernehmen
+    // Namen aus einem anderen Pool übernehmen (Vorjahr derselben Liga oder die andere Liga)
     var other = {};
-    st.judges.forEach(function (j) { if (j.year !== st.year) other[j.year] = (other[j.year] || 0) + 1; });
-    var ys = Object.keys(other).sort().reverse();
-    $('rp-kr-copy').innerHTML = ys.length ? '<select id="rp-kr-from" aria-label="Saison">' + ys.map(function (y) { return '<option value="' + y + '">' + y + ' (' + other[y] + ')</option>'; }).join('') +
-      '</select><button class="btn" type="button" data-kr-copy>Namen aus dieser Saison übernehmen</button>' : '';
-    // Wettkampftage der Saison (beide Ligen); Wettkämpfe am selben Tag teilen sich die Spalte
+    st.judges.forEach(function (j) {
+      if (j.year === st.year && j.league === st.league) return;
+      var k = j.league + '|' + j.year;
+      other[k] = other[k] || { league: j.league, year: j.year, n: 0 };
+      other[k].n++;
+    });
+    var pools = Object.keys(other).map(function (k) { return other[k]; })
+      .sort(function (a, b) { return b.year - a.year || a.league.localeCompare(b.league); });
+    $('rp-kr-copy').innerHTML = pools.length ? '<select id="rp-kr-from" aria-label="Pool">' + pools.map(function (o) {
+      return '<option value="' + o.league + '|' + o.year + '">' + esc(leagueOf(o.league).short) + ' ' + o.year + ' (' + o.n + ')</option>'; }).join('') +
+      '</select><button class="btn" type="button" data-kr-copy>Namen übernehmen</button>' : '';
+    // Wettkampftage der Liga und Saison; Wettkämpfe am selben Tag teilen sich die Spalte
     var days = [];
     ups.forEach(function (u) { if (days.indexOf(u.date) < 0) days.push(u.date); });
     var head = '<tr><th>Kampfrichter</th><th class="num" title="eingeteilt / gewünscht">Einsätze</th>' + days.map(function (d) {
       var on = ups.filter(function (u) { return u.date === d; });
-      var tags = on.map(function (u) { return leagueTag(u.league); }).filter(function (t, i, a) { return a.indexOf(t) === i; }).join(' ');
       return '<th class="kr-day" title="' + esc(on.map(function (u) { return R.teamName(u.homeTeamId) + ' – ' + R.teamName(u.guestTeamId) + (u.forfeit ? ' (kampflos)' : ''); }).join('\n')) + '">' +
-        esc(R.fmtDate(d).slice(0, 6)) + '<small>' + tags + '</small></th>';
+        esc(R.fmtDate(d).slice(0, 6)) + (on.length > 1 ? '<small>' + on.length + ' Wettkämpfe</small>' : '') + '</th>';
     }).join('') + '<th>Bemerkung</th><th></th></tr>';
     var rows = js.map(function (j) {
       var jobs = judgeJobs(j.id), over = j.wanted != null && jobs.length > j.wanted;
@@ -602,9 +608,9 @@
     }).join('');
     $('rp-kr-table').innerHTML = js.length
       ? '<table class="rp-list rp-kr"><thead>' + head + '</thead><tbody>' + rows + '</tbody></table>' + (days.length ? '' : '<p class="muted small">Für diese Saison sind noch keine Termine eingetragen.</p>')
-      : '<p class="muted small">Für die Saison ' + st.year + ' sind noch keine Kampfrichter angelegt.</p>';
+      : '<p class="muted small">Für ' + esc(lg.short) + ' ' + st.year + ' sind noch keine Kampfrichter angelegt.</p>';
     // Einteilung der gewählten Liga
-    var list = ups.filter(function (u) { return u.league === st.league; });
+    var list = ups;
     $('rp-kr-assign').innerHTML = list.length ? '<table class="rp-list rp-assign"><thead><tr><th>Datum</th><th>Beginn</th><th>Begegnung und Ort</th><th>E1 (Oberkampfrichter)</th><th>E2 (Kampfrichter)</th></tr></thead><tbody>' +
       list.map(function (u) {
         var hints = matchHints(u);
@@ -621,7 +627,7 @@
   /** Einsatzplan als Blatt: nur die Einteilung (Einladung an Kampfrichter und Vereine), ohne Bemerkungen und Wünsche. */
   function planHtml() {
     var lg = leagueOf(st.league);
-    var list = yearUpcoming().filter(function (u) { return u.league === st.league; });
+    var list = poolUpcoming();
     var name = function (id) { var j = judgeById(id); return j ? esc(j.name) : '–'; };
     var rows = list.map(function (u) {
       return '<tr><td>' + esc(R.fmtDate(u.date)) + '</td><td>' + esc(u.time || '') + '</td>' +
@@ -653,7 +659,7 @@
     years[st.year] = 1;
     st.records.forEach(function (r) { if ((r.match.league || R.leagues[0].key) === st.league && yearOf(r.match.date)) years[yearOf(r.match.date)] = 1; });
     st.upcoming.forEach(function (u) { if (u.league === st.league && yearOf(u.date)) years[yearOf(u.date)] = 1; });
-    st.judges.forEach(function (j) { if (j.year) years[j.year] = 1; });
+    st.judges.forEach(function (j) { if (j.year && j.league === st.league) years[j.year] = 1; });
     $('rp-year').innerHTML = Object.keys(years).sort().reverse().map(function (y) { return '<option value="' + y + '"' + (+y === st.year ? ' selected' : '') + '>' + y + '</option>'; }).join('');
     $('rp-up-home').innerHTML = teamOptions($('rp-up-home').value);
     $('rp-up-guest').innerHTML = teamOptions($('rp-up-guest').value);
@@ -794,12 +800,13 @@
         return;
       }
       if (e.target.closest('[data-kr-copy]')) {
-        var from = parseInt($('rp-kr-from').value, 10), have = yearJudges().map(function (x) { return x.name; }), n = 0;
-        st.judges.filter(function (x) { return x.year === from; }).forEach(function (x) {
+        var from = $('rp-kr-from').value.split('|'), fl = from[0], fy = parseInt(from[1], 10);
+        var have = poolJudges().map(function (x) { return x.name; }), n = 0;
+        st.judges.filter(function (x) { return x.league === fl && x.year === fy; }).forEach(function (x) {
           if (have.indexOf(x.name) >= 0) return;
-          st.judges.push({ id: newId('k'), year: st.year, name: x.name, wanted: null, note: '', avail: {} }); n++;
+          st.judges.push({ id: newId('k'), league: st.league, year: st.year, name: x.name, wanted: null, note: '', avail: {} }); n++;
         });
-        msg(n + ' Name(n) aus ' + from + ' übernommen.');
+        msg(n + ' Name(n) aus ' + esc(leagueOf(fl).short) + ' ' + fy + ' übernommen.');
         saveAll(true).then(renderAll);
       }
     });
@@ -807,8 +814,8 @@
       e.preventDefault();
       var name = $('rp-kr-name').value.trim();
       if (!name) return;
-      if (yearJudges().some(function (j) { return j.name === name; })) { msg('„' + esc(name) + '“ ist für ' + st.year + ' schon angelegt.', true); return; }
-      st.judges.push({ id: newId('k'), year: st.year, name: name, wanted: null, note: '', avail: {} });
+      if (poolJudges().some(function (j) { return j.name === name; })) { msg('„' + esc(name) + '“ ist für ' + esc(leagueOf(st.league).short) + ' ' + st.year + ' schon angelegt.', true); return; }
+      st.judges.push({ id: newId('k'), league: st.league, year: st.year, name: name, wanted: null, note: '', avail: {} });
       $('rp-kr-name').value = '';
       msg('');
       saveAll(true).then(renderAll);
@@ -851,7 +858,7 @@
         // Kampfrichter (ab Version 2 der Termindatei): gleiche Kennung ersetzt, neue kommen dazu
         var k = 0;
         (Array.isArray(data.judges) ? data.judges : []).forEach(function (j) {
-          if (!j || !j.id || !j.name || !j.year) return;
+          if (!j || !j.id || !j.name || !j.year || !j.league) return;
           st.judges = st.judges.filter(function (x) { return x.id !== j.id; }).concat([j]); k++;
         });
         msg(n + ' Termin(e)' + (k ? ' und ' + k + ' Kampfrichter' : '') + ' eingelesen.');
