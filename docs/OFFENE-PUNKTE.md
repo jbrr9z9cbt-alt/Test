@@ -17,6 +17,11 @@
      „schon vorhanden“.
 2. **Einsatzplan-PDF: Hinweis „E2 = Kampfrichter“ entfällt** (gewünscht 27.12.2026). Rechts über der Tabelle steht heute
    „E1 = Oberkampfrichter · E2 = Kampfrichter“; künftig nur noch „E1 = Oberkampfrichter“.
+3. **Einsatzplan: Kampfrichtername nachträglich bearbeitbar** (gewünscht 27.12.2026). In der Tabelle „Kampfrichter und
+   Verfügbarkeit“ wird der Name zu einem Eingabefeld (wie die Bemerkung), gespeichert beim Verlassen des Feldes. Leer oder
+   ein Name, der im selben Pool schon vorkommt, wird nicht übernommen (Hinweis, alter Name bleibt). Verfügbarkeit und
+   Einteilung bleiben erhalten (sie hängen an der Kennung, nicht am Namen); Auswahllisten und PDF zeigen sofort den neuen
+   Namen. Browser-Test.
 
 ## Liste nach Beta 86 – umgesetzt in Beta 87 (veröffentlicht 27.12.2026, Commit `8b3f90f`)
 
