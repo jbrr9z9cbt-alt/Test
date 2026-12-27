@@ -39,8 +39,10 @@ Die Startseite passt ohne Scrollen auf den Bildschirm (am Handy ohne leere Menü
   (bei Gleichstand die später geturnte) und wird in Eingabe, Tafel und Protokoll durchgestrichen gekennzeichnet.
 - Gerätepunkte 2/1/0 nach Gerätesumme, Sieger nach Gesamtpunktzahl (2/1/0 Punkte).
 - Topscorer: die drei Turner mit der höchsten Summe ihrer geturnten Wertungen.
-- Mannschaften: TSV Kierspe 2, TuS Leopoldshöhe 2, TV Jahn Plettenberg, SG Wünnenberg/Elsen,
-  TuS Stockum, SG Coesfeld, SG Langenei-Kickenbach/Gleidorf (Turner noch offen).
+- Mannschaften Saison 2027 (seit Beta 87, mit den gemeldeten Turnern in der Reihenfolge der Meldung als Startnummern):
+  TuS Leopoldshöhe 2, TV Jahn Plettenberg, TuS Stockum, SG Coesfeld, SG La-Ki/Gleidorf (kurzer Name für
+  SG Langenei-Kickenbach/Gleidorf). TSV Kierspe 2 und SG Wünnenberg/Elsen turnen 2027 nicht mehr in der Landesliga
+  (`formerTeams`: ältere Wettkämpfe behalten den Namen).
 
 ## Funktionen (Oberliga)
 
@@ -167,7 +169,7 @@ Die Startseite passt ohne Scrollen auf den Bildschirm (am Handy ohne leere Menü
   „Ergebnis/Siegerehrung“ und im Protokoll bleiben die Topscorer).
 - **Feste Mannschaften** mit vorgegebenen Turnern (Startnummern 1–20) aus `js/config.js` – Oberliga Saison 2026: sechs
   (KTS Mettingen, TSV Kierspe 1, TZ Bochum-Witten, SG Paderborn, TG Geisweid/Eichen, KTV Dortmund; der 7. Platz bleibt leer,
-  SG Langenei-Kickenbach/Gleidorf turnt seit Beta 86 nicht mehr in der Oberliga), Landesliga sieben
+  SG Langenei-Kickenbach/Gleidorf turnt seit Beta 86 nicht mehr in der Oberliga), Landesliga Saison 2027: fünf
 - Der Ausrichter kann Turnernamen korrigieren und freie Startnummern belegen. Wird die vorgegebene
   Turnerliste mit einem Update geändert (`rosterVersion`), gilt wieder der vorgegebene Stand –
   bereits erfasste Wettkämpfe behalten ihre Namen.

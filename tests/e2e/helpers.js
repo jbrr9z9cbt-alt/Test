@@ -3,7 +3,7 @@
 const assert = require('assert/strict');
 
 const OL = { league: 'oberliga', home: 'T6', guest: 'T3' };
-const LL = { league: 'landesliga', home: 'L1', guest: 'L2' };
+const LL = { league: 'landesliga', home: 'L2', guest: 'L3' };
 const LL_NAMES = ['Becker, Jonas', 'Wagner, Lukas', 'Hoffmann, Tim', 'Schulz, Ben', 'Meier, Paul', 'Fischer, Noah', 'Weber, Finn', 'Koch, Elias'];
 
 const wait = (p, ms) => p.waitForTimeout(ms);

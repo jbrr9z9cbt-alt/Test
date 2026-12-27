@@ -44,7 +44,7 @@ module.exports = {
       const out = window.TEAM_CONFIG.leagues.flatMap((g) => g.teams.map((t) => t.name)).filter((n) => { l.textContent = n; return l.scrollWidth > l.clientWidth + 1; });
       l.textContent = keep; return out;
     });
-    assert.deepEqual(all, ['SG Langenei-Kickenbach/Gleidorf'], 'nur Langenei-Kickenbach/Gleidorf wird gekürzt');
+    assert.deepEqual(all, [], 'alle Vereinsnamen beider Ligen ganz (Saison 2027)');
     // Sturz läuft: Tabelle und Seite werden nicht breiter
     const w0 = (await fit(p)).tw;
     const fb = `[data-action=fall-timer][data-app=SR][data-duel="1"]`;
@@ -62,7 +62,7 @@ module.exports = {
     }
   },
 
-  async 'Querformat ab 1100 px (Landesliga): Übungen in Wettkampfreihenfolge, Streichwertung, Abzug oben, lange Vereinsnamen mit „…“'({ base, context }) {
+  async 'Querformat ab 1100 px (Landesliga): Übungen in Wettkampfreihenfolge, Streichwertung, Abzug oben, Vereinsnamen'({ base, context }) {
     const ctx = await context({ viewport: { width: 1366, height: 657 } });
     const p = await ctx.newPage();
     await newMatch(p, base, Object.assign({}, LL, { guest: 'L7' }));
@@ -74,7 +74,10 @@ module.exports = {
     assert.match(await text(p, '[data-key="SR-0-home"] .ez-st'), /✓ freigegeben/);
     assert.ok(await p.$('.card-head [data-action=deduction][data-side=home]'), 'Mannschaftsabzug in der Kopfzeile des Geräts');
     const cut = await p.$$eval('table.ez td.tm .side-label', (l) => l.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.title));
-    assert.ok(cut.length && cut.every((t) => t === 'SG Langenei-Kickenbach/Gleidorf'), 'nur der lange Name gekürzt: ' + cut);
+    assert.deepEqual(cut, [], '„SG La-Ki/Gleidorf“ ganz');
+    // ein längerer Name (z. B. eine frühere Mannschaft in einem älteren Wettkampf) endet mit „…“
+    const long = await p.$eval('table.ez td.tm .side-label', (e) => { const t = e.textContent; e.textContent = 'SG Langenei-Kickenbach/Gleidorf'; const c = e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).textOverflow === 'ellipsis'; e.textContent = t; return c; });
+    assert.ok(long, 'langer Name einzeilig mit „…“');
     const rowH = await p.$$eval('table.ez tbody tr', (r) => r.map((x) => Math.round(x.getBoundingClientRect().height)));
     assert.ok(Math.max(...rowH) - Math.min(...rowH) <= 1 && Math.max(...rowH) < 45, 'alle Zeilen einzeilig gleich hoch: ' + rowH);
     for (const [name, w, h] of SIZES) {

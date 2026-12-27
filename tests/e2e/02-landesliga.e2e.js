@@ -27,5 +27,27 @@ module.exports = {
     await p.click('.modal-backdrop button[type=submit]');
     await wait(p, 600);
     assert.match(await text(bp, '.gb-big'), /38,00/, 'Abzug mindert die Gesamtpunktzahl');
+  },
+
+  async 'Mannschaftslisten Saison 2027: fünf Mannschaften mit Turnern, kurzer Name La-Ki/Gleidorf, alte Wettkämpfe behalten den Namen'({ base, context }) {
+    const p = await (await context()).newPage();
+    await newMatch(p, base, LL);
+    const tpl = (await dbMatches(p))[0];
+    await p.evaluate((m) => new Promise((res) => {
+      const q = indexedDB.open('turnwettkampf');
+      q.onsuccess = () => { const tx = q.result.transaction('matches', 'readwrite'); tx.objectStore('matches').put(Object.assign({}, m, { id: 'alt-l1', homeTeamId: 'L1', guestTeamId: 'L4', date: '2026-03-14' })); tx.oncomplete = () => res(); };
+    }), tpl);
+    await p.goto(base + '#/landesliga/new'); await p.reload(); await p.waitForSelector('select[name=home]');
+    const opts = await p.$$eval('select[name=home] option', (os) => os.filter((o) => o.value).map((o) => o.textContent));
+    assert.deepEqual(opts, ['TuS Leopoldshöhe 2', 'TV Jahn Plettenberg', 'TuS Stockum', 'SG Coesfeld', 'SG La-Ki/Gleidorf']);
+    await p.goto(base + '#/landesliga/teams'); await p.waitForSelector('.team-card');
+    const first = await p.$$eval('.team-card', (cs) => cs.map((c) => c.querySelector('.team-title').textContent + ': ' + c.querySelector('input[data-gym="1"]').value + ' (' + c.querySelectorAll('input[data-gym]').length + ')'));
+    // (Leopoldshöhe und Plettenberg: Nr. 1–4 hat der Test beim Anlegen selbst benannt)
+    assert.deepEqual(first.slice(2), ['TuS Stockum: Davidovich, Daniel (20)', 'SG Coesfeld: Sandscheper, Simon (20)', 'SG La-Ki/Gleidorf: Krämer, Bastian (20)'], 'Nr. 1 je Mannschaft: ' + first.join(' / '));
+    assert.equal(await p.$eval('input[data-team=L2][data-gym="5"]', (i) => i.value), 'Zimmermann, Jan');
+    assert.equal(await p.$eval('input[data-team=L3][data-gym="14"]', (i) => i.value), 'Becker, Marlon', 'gemeldete Reihenfolge = Startnummer');
+    assert.equal(await p.$eval('input[data-team=L5][data-gym="10"]', (i) => i.value), '', 'nach dem letzten gemeldeten Turner frei');
+    await p.goto(base + '#/landesliga'); await p.waitForSelector('.match-link');
+    assert.match(await p.$eval('main', (e) => e.innerText), /TSV Kierspe 2[\s\S]*SG Wünnenberg\/\s*Elsen|SG Wünnenberg\/\s*Elsen[\s\S]*TSV Kierspe 2/, 'älterer Wettkampf zeigt die Vereinsnamen');
   }
 };

@@ -93,15 +93,51 @@ window.TEAM_CONFIG = {
       name: 'WTB-Landesliga',
       short: 'Landesliga',
       model: 'classic',
-      rosterVersion: 1,
+      rosterVersion: 2,
       teams: [
-        { id: 'L1', name: 'TSV Kierspe 2' },
-        { id: 'L2', name: 'TuS Leopoldshöhe 2' },
-        { id: 'L3', name: 'TV Jahn Plettenberg' },
-        { id: 'L4', name: 'SG Wünnenberg/Elsen' },
-        { id: 'L5', name: 'TuS Stockum' },
-        { id: 'L6', name: 'SG Coesfeld' },
-        { id: 'L7', name: 'SG Langenei-Kickenbach/Gleidorf' }
+        {
+          id: 'L2', name: 'TuS Leopoldshöhe 2',
+          gymnasts: {
+            1: 'Rößler, Diego', 2: 'Apelt, Tim', 3: 'Bieberstein, Matthias', 4: 'Fiß, Arne', 5: 'Zimmermann, Jan',
+            6: 'Bahourmi, Lewis', 7: 'Sorin, Daniel', 8: 'Cech, David', 9: 'Schubert, Damian', 10: 'Koch, Mika'
+          }
+        },
+        {
+          id: 'L3', name: 'TV Jahn Plettenberg',
+          gymnasts: {
+            1: 'Schüßler, Philip', 2: 'Grewe, Jan', 3: 'Heßmer, Carl', 4: 'Rentrop, Sebastian', 5: 'Fischer, Dennis',
+            6: 'Wicker, Jan', 7: 'Schmellenkamp, Jonas', 8: 'Föste, Jannis', 9: 'Grote, Linus', 10: 'Brill, Jonas',
+            11: 'Wiedemann, Tyler', 12: 'Mahola, Denys', 13: 'Sosna, Damian', 14: 'Becker, Marlon'
+          }
+        },
+        {
+          id: 'L5', name: 'TuS Stockum',
+          gymnasts: {
+            1: 'Davidovich, Daniel', 2: 'Dorsch, Anthony', 3: 'Schiller, Louis', 4: 'Tisetzki, Roman', 5: 'Albuschat, Moritz',
+            6: 'Heiler, Ben', 7: 'Kliem, Leon', 8: 'Lokas, Gabriel', 9: 'Werner, Patrick'
+          }
+        },
+        {
+          id: 'L6', name: 'SG Coesfeld',
+          gymnasts: {
+            1: 'Sandscheper, Simon', 2: 'König, Koray', 3: 'Hillers, Joachim', 4: 'Kondring, Daniel', 5: 'Jakob, Tim',
+            6: 'Aydin, Kudret', 7: 'Gunt, Martin', 8: 'Kühn, Lian', 9: 'Lütke-Brochtrup, Mattis', 10: 'Werenbeck-Ueding, Vincent',
+            11: 'Linke, Michael', 12: 'Fries, David', 13: 'Bitter, Danil'
+          }
+        },
+        {
+          id: 'L7', name: 'SG La-Ki/Gleidorf',
+          gymnasts: {
+            1: 'Krämer, Bastian', 2: 'Wüllner, Jannik', 3: 'Wilmes, Jakob', 4: 'Rosenkranz, Ricardo', 5: 'Wolf, Moritz',
+            6: 'Harnacke, Roland', 7: 'Gleissner, Jan', 8: 'Gertner, Jan', 9: 'Kaiser, Daniel', 10: 'Gehle, Anton',
+            11: 'Wilmes, Jonathan', 12: 'Boike, Eric'
+          }
+        }
+        // Saison 2027: fünf Mannschaften (Meldungen vom 18.12.2026). Neue Mannschaften bekommen eine neue id (z. B. 'L8').
+      ],
+      formerTeams: [
+        { id: 'L1', name: 'TSV Kierspe 2' },       // bis 2026 in der Landesliga
+        { id: 'L4', name: 'SG Wünnenberg/Elsen' }  // bis 2026 in der Landesliga
       ]
     }
   ]
