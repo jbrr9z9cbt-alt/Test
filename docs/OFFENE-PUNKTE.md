@@ -10,6 +10,11 @@
    - **Rot** – kein Ordner: nur im Browser dieses Rechners gespeichert (geht mit den Browserdaten verloren).
    Farben zusätzlich mit Text (nicht nur Farbe), in beiden Bereichen sichtbar, da oben in „1. Liga und Saison“. Browser-Test
    für alle drei Zustände.
+2. **PDF-Dateiname vorschlagen** (gewünscht 01.01.2027). Beim Drucken setzt der Bericht kurz den Seitentitel (den Chrome/Edge
+   bei „Als PDF speichern“ als Dateinamen vorschlagen) und stellt ihn danach zurück:
+   - Ligabericht: **„WTB-Ligabericht_Oberliga-2026“** (bzw. Landesliga, jeweilige Saison)
+   - Einsatzplan: **„WTB-Kampfrichter-Einsatzplan_Landesliga-2027“**
+   Ohne Datum – eine neu erzeugte Datei heißt gleich und ersetzt beim Speichern die alte. Browser-Test: Titel beim Drucken.
 
 ## Umbau Datenverwaltung Ligabericht – umgesetzt in Beta 89 (veröffentlicht 01.01.2027, Commit `313b575`)
 
