@@ -120,7 +120,13 @@ module.exports = {
     assert.equal(saved.upcoming[0].forfeit, 'home', 'Art in der Termindatei');
     await r.click('[data-rp-undel]'); await wait(r, 500);
     assert.equal(await r.$('#uebersicht tr.ff'), null, 'Termin entfernt');
+    // Gelöscht bleibt gelöscht, auch wenn eine ältere Datei den Termin noch enthält …
     await r.setInputFiles('#rp-up-load', { name: 'termine.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(saved)) }); await wait(r, 600);
-    assert.deepEqual((await row()).win, [false, true], 'nach dem Einlesen wieder kampflos');
+    assert.equal(await r.$('#uebersicht tr.ff'), null, 'bleibt gelöscht');
+    assert.match(await r.textContent('#rp-msg'), /1 hier gelöscht \(bleibt gelöscht\)/);
+    // … erneut eingetragen kommt er mit seiner Art zurück
+    await r.fill('#rp-up-date', '2026-11-07'); await r.selectOption('#rp-up-home', 'T1'); await r.selectOption('#rp-up-guest', 'T3');
+    await r.click('#rp-up-form button[type=submit]'); await wait(r, 600);
+    assert.deepEqual((await row()).win, [false, true], 'wieder eingetragen: Heim nicht angetreten wie vorher');
   }
 };

@@ -72,8 +72,11 @@ table.rb tr.open td:not(.num) { font-style: italic; }
 .rp-modes button.on { background: #4a4a4a; color: #fff; font-weight: 600; }
 
 /* Ordner (Chrome/Edge) */
-.rp-folder { margin-bottom: .75rem; }
+.rp-folder { margin: .9rem 0 0; padding-top: .75rem; border-top: 1px solid #e5e5e5; }
 .rp-folder p { margin: .35rem 0 0; }
+.rp-folder .rp-row { align-items: center; }
+.rp-season .rp-backup { margin-top: .75rem; padding-top: .75rem; border-top: 1px solid #e5e5e5; align-items: center; }
+.rp-season .rp-msg:empty { display: none; }
 .rp-dir { font-size: .92rem; }
 
 /* Termine: Beginn und Ort */

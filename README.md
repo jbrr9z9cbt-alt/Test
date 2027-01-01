@@ -350,38 +350,62 @@ Die Regeln sind in der App **nicht änderbar** (auf der Seite „Regeln“ zusam
 
 Eigene, nicht verlinkte Seite **`bericht.html`** (z. B. `…/Test/bericht.html`), am PC in Chrome oder Edge; funktioniert auch
 ohne Internet, sobald sie einmal geöffnet war. Die Daten bleiben im Browser dieses Rechners (eigene Datenbank, getrennt von
-der App) bzw. im gewählten Ordner; nichts wird hochgeladen. Oben wählt man den Bereich **Ligabericht** oder
-**Kampfrichter-Einsatzplan** (seit Beta 87); Liga und Saison gelten für beide. **Liga und Saison anzeigen** (seit Beta 88):
+der App) und – je Liga und Saison – auf Wunsch in einem eigenen Ordner; nichts wird hochgeladen. **Aufbau (seit Beta 89):**
+oben „1. Liga und Saison“ mit Liga, Saison, Speicherort (Ordner) dieser Saison, „Termine und Kampfrichter sichern“ /
+„Termine einlesen …“ und den Meldungen; darunter erst der Umschalter **Ligabericht** / **Kampfrichter-Einsatzplan** (seit
+Beta 87) – Wettkämpfe, Termine, Einteilung und Kampfrichter gehören zur Saison. **Liga und Saison anzeigen** (seit Beta 88):
 Nach dem Einlesen von Wettkampfdateien, Terminen oder einem Ordner springt der Bericht auf Liga und Saison der eingelesenen
 Daten (Wettkämpfe: die des neuesten; Termine: die mit den meisten; die Meldung nennt sie, z. B. „Eingelesen: 4 neu – Oberliga
 2026.“). Zeigt die gewählte Liga und Saison beim Öffnen oder beim Wechsel des Bereichs nichts (z. B. nach dem Jahreswechsel),
 springt er im Ligabericht auf die Saison des neuesten Wettkampfs, im Einsatzplan auf die des nächsten Termins – zuerst in der
 gewählten Liga. Hat die Auswahl Daten (im Einsatzplan auch schon angelegte Kampfrichter), bleibt sie.
 
-- **Ordner** (seit Beta 87, nur Chrome und Edge am PC/Mac): „Ordner wählen …“ – der Bericht liest beim Öffnen alle
-  Wettkampfdateien darin (auch in Unterordnern, zwei Ebenen) selbst ein; neue Dateien der Vereine nur noch hineinlegen und
-  „Neu einlesen“ (oder hineinziehen: sie werden in den Ordner kopiert, gleicher Inhalt nur einmal, sonst als „… (2).json“).
-  Gibt es zu einem Wettkampf mehrere Dateien, zählt die neuere. Termine und Kampfrichter speichert der Bericht automatisch
-  als `wtb-ligabericht_TERMINE.json` im Ordner (beim ersten Verbinden werden die bisherigen dorthin übernommen). Der Bericht
-  löscht keine Dateien: zum Entfernen die Datei aus dem Ordner verschieben. Nach einem Neustart des Browsers fragt er einmal
-  („Ordner … wieder verbinden“). „Trennen“ arbeitet wieder nur mit dem Browserspeicher. In OneDrive/Dropbox abgelegt, gilt
-  an jedem Rechner derselbe Stand. Die App der Vereine bleibt unverändert (Browserspeicher, „Sichern“).
+- **Datenverwaltung (seit Beta 89):**
+  - **Saison = Liga + Jahr** ist die Einheit: Wettkämpfe, Termine (mit Beginn, Ort, Art, Einteilung) und der
+    Kampfrichter-Pool gehören zu genau einer Saison.
+  - **Browser:** hält alle Daten aller Saisons (auch als Zwischenspeicher, wenn ein Ordner gerade nicht erreichbar ist).
+  - **Nichts geht verloren:** Jede Angabe eines Termins (Beginn, Ort, Art, E1, E2) und eines Kampfrichters (Name, gewünschte
+    Anzahl, Bemerkung, Verfügbarkeit je Tag) trägt ihre Änderungszeit; Gelöschtes bleibt als Vermerk. Beim Einlesen einer
+    Termindatei und beim Verbinden, Wiederverbinden oder „Neu einlesen“ eines Ordners gilt **je Angabe die zuletzt
+    geänderte**; was in einer Datei fehlt, löscht nichts, und eine ältere Datei überschreibt nichts Neueres. Ein hier
+    gelöschter Termin bleibt gelöscht (Meldung „hier gelöscht (bleibt gelöscht)“); erneut eingetragen kommt er mit seinen
+    alten Angaben zurück. Wettkämpfe: der neueste Stand zählt (wie bisher). Daten aus Beta 88 und früher bekommen beim
+    ersten Öffnen einmalig eine Änderungszeit. (Bis Beta 88 löschte erneutes Einlesen einer Termindatei ohne Einteilung die
+    Einteilung und setzte geänderte Orte zurück; ein Ordner ersetzte beim Einlesen alle Termine und Kampfrichter.)
+  - **Ordner je Liga und Saison** (nur Chrome und Edge am PC/Mac; „Ordner wählen …“ oben, in beiden Bereichen): darin die
+    Wettkampfdateien dieser Saison (auch in Unterordnern, zwei Ebenen) und ihre Termindatei
+    `wtb-ligabericht_TERMINE_<Liga>-<Jahr>.json` (Termine, Einteilung, Kampfrichter). Abgelehnt wird ein Ordner, der schon
+    für eine andere Saison verbunden ist oder nur Daten anderer Saisons enthält; Dateien anderer Saisons in einem Ordner
+    werden nicht berücksichtigt (Meldung). Beim Verbinden werden Ordner und Browser zusammengeführt: Wettkämpfe, die nur im
+    Browser sind, kommen als Datei hinein, die Termindatei wird geschrieben. Danach wird jede Änderung sofort in den Ordner
+    geschrieben; hineingezogene Wettkampfdateien kommen in den Ordner ihrer Saison (gleicher Inhalt nur einmal, sonst
+    „… (2).json“), auch wenn gerade eine andere Saison gewählt ist. Ohne Zugriff (nach einem Neustart des Browsers oder vom
+    Browser entzogen) wird im Browser gespeichert; „Ordner … wieder verbinden“ bzw. das nächste Öffnen der Saison mit
+    Zugriff übernimmt alles (wartende Wettkämpfe werden angezeigt). Der Bericht löscht keine Dateien: zum Entfernen die Datei
+    aus dem Ordner verschieben und „Neu einlesen“. „Anderer Ordner …“ nimmt die Daten der Saison in den neuen Ordner mit,
+    „Trennen“ lässt sie im Browser (die Dateien bleiben im Ordner). Eine gemeinsame Termindatei aus Beta 87/88
+    (`wtb-ligabericht_TERMINE.json`) wird gelesen, aber nur mit den Einträgen der Saison; sie bleibt unverändert. Der in
+    Beta 87/88 verbundene eine Ordner ist nicht mehr verbunden (Hinweis beim ersten Öffnen). In OneDrive/Dropbox abgelegt,
+    gilt an jedem Rechner derselbe Stand. Die App der Vereine bleibt unverändert (Browserspeicher, „Sichern“).
+  - **Sichern / Einlesen:** „Termine und Kampfrichter sichern“ lädt die Termindatei der gewählten Saison herunter (gleiche
+    Datei wie im Ordner, Version 3 mit Änderungszeiten); „Termine einlesen …“ nimmt jede Termindatei (auch Version 1 und 2,
+    auch mehrerer Saisons) und führt sie zusammen. Termindateien gehen auch über das Feld für Wettkampfdateien.
+  - Zur Saisonwahl stehen immer auch Vorjahr und nächstes Jahr (Saison abschließen bzw. planen, Ordner wählen).
 
 - **Einlesen:** Sicherungsdateien der Wettkämpfe („Sichern“ in der Zeile auf der Seite Wettkämpfe, `…EINZELWETTKAMPF_….json`;
   Gesamtsicherungen gehen auch) hineinziehen oder wählen, auch viele auf einmal. Doppelte Wettkämpfe (gleiche Kennung oder
   gleiche Begegnung am selben Tag): der neueste Stand zählt. Nicht abgeschlossene Wettkämpfe werden markiert und zählen nicht.
 - **Kommende Wettkämpfe:** Datum, Beginn (Uhrzeit), Heim, Gast und Ort eintragen (Beginn und Ort seit Beta 87, auch in der
-  Liste änderbar); als Datei sicher- und wieder einlesbar („Termine und Kampfrichter sichern“ / „Termine einlesen …“,
-  Termindatei Version 2 mit Kampfrichtern und Einteilung; Version 1 wird weiter gelesen). Nach dem Einlesen springt der
-  Bericht auf Liga und Saison der Termine (bei mehreren auf die mit den meisten) und meldet z. B. „10 Termine für Landesliga
-  2027 eingelesen.“ bzw. „Alle 10 Termine für Landesliga 2027 waren schon vorhanden.“ (seit Beta 88); „Termine einlesen …“
-  gibt es auch im Kampfrichter-Einsatzplan. Kommt später die Datei zu einem Termin, wird aus der Terminzeile die Ergebniszeile.
+  Liste änderbar); sichern und einlesen siehe Datenverwaltung. Nach dem Einlesen springt der Bericht auf Liga und Saison der
+  Termine (bei mehreren auf die mit den meisten) und meldet z. B. „10 Termine für Landesliga 2027 eingelesen.“ bzw. „Alle 10
+  Termine für Landesliga 2027 waren schon vorhanden.“ (seit Beta 88). Kommt später die Datei zu einem Termin, wird aus der
+  Terminzeile die Ergebniszeile.
 - **Kampflos** (seit Beta 86): Bei jedem Termin die **Art** wählen – Termin · Heim nicht angetreten · Gast nicht angetreten
   (auch schon beim Eintragen). Dann wird daraus eine Ergebniszeile: Sieger fett, in der Ergebnisspalte „kampflos“,
   Gerätepunkte 12:0, Wettkampfpunkte 2:0, ohne Protokollseite; unter der Liste der Hinweis „kampflos = Gegner nicht
   angetreten …“. In der Tabelle zählt er für beide als Wettkampf (S bzw. N), die 12:0 gehen in Gerätepunkte und Differenz ein,
   im direkten Vergleich zählt er wie ein Sieg; Scorepunkte bzw. Gesamtpunkte ändert er nicht. Beide Ligen gleich. Die
-  Termindatei nimmt die Art mit (ein schon vorhandener Termin übernimmt beim Einlesen die Art aus der Datei).
+  Termindatei nimmt die Art mit (beim Einlesen gilt die zuletzt geänderte).
 - **Ein PDF je Liga und Saison** (Saison = Kalenderjahr) über „Drucken / als PDF speichern“:
   - Seite 1 **Saisonübersicht** (Kopf wie im Protokoll; oben rechts „Stand“ = Tag des letzten stattgefundenen Wettkampfs –
     eingelesen, auch offen, oder kampflos; seit Beta 87): alle Wettkämpfe in einer Tabelle nach Datum (Sieger fett, Ergebnis,
@@ -470,7 +494,8 @@ js/scoring.js         Wertungslogik (ohne Abhängigkeiten, getestet)
 js/db.js              Speicherung in IndexedDB, Sicherungspunkte
 js/crypto.js          Verschlüsselte Sicherungen (Web Crypto)
 js/app.js             Oberfläche und Ablaufsteuerung (im Berichtsmodus nur Rechenlogik und Protokolle)
-js/bericht.js         Ligabericht: Einlesen (auch aus einem Ordner), Termine, Tabelle, Saisonübersicht, Kampfrichter-Einsatzplan
+js/bericht.js         Ligabericht: Einlesen, Ordner je Saison, Zusammenführen mit Änderungszeiten, Termine, Tabelle,
+                      Saisonübersicht, Kampfrichter-Einsatzplan
 docs/daten/           Ausgelesene Vorgaben (z. B. Landesliga 2027: Mannschaften, Turner, Termine; Termindatei)
 sw.js                 Service Worker für den Offline-Betrieb
 manifest.webmanifest  PWA-Manifest

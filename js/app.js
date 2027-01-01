@@ -11,7 +11,7 @@
   // kein Service Worker); bereitgestellt wird nur window.WTBReport (ganz unten).
   var REPORT = !!window.WTB_REPORT;
   var APP_VERSION = 2;
-  var APP_BUILD = '88';
+  var APP_BUILD = '89';
   // Angezeigte Version: in der Testphase „Beta <Nr.>“, ab der Freigabe „Version 1.0“ usw.
   var APP_LABEL = 'Beta ' + APP_BUILD;
   var FLASH_MS = 8000;             // Einblendung der Scorepunkte bzw. der Wertung auf der Tafel

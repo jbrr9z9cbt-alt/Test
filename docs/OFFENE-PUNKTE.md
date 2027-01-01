@@ -4,6 +4,34 @@
 
 Noch keine Punkte.
 
+## Umbau Datenverwaltung Ligabericht – umgesetzt in Beta 89 (noch nicht veröffentlicht)
+
+Gemeldet 01.01.2027: „Also ganz funktioniert mir das noch nicht … erst die Auswahl der Liga und der Saison oben, danach wird
+gewechselt zwischen Ligabericht und Kampfrichter-Einsatzplan … für jede Liga und für jede Saison einen anderen Ordner …
+Kampfrichterplan für die Landesliga 2027 schon etwas erweitert und diese aktuellen Ergänzungen sind jetzt wieder weg … denkt
+bitte die Struktur der Datensicherung und der Datenverwaltung noch einmal genau durch. Und teste nochmal.“
+
+Ursache des Verlusts (in Beta 88 nachgestellt): (1) Erneutes Einlesen einer Termindatei übernahm fehlende Angaben als
+„leer“ – die Einteilung (E1/E2) wurde gelöscht, geänderte Orte/Beginn zurückgesetzt; eine ältere Sicherung ersetzte
+Kampfrichter samt Verfügbarkeit. (2) Verbinden bzw. Neu-Einlesen eines Ordners ersetzte alle Termine und Kampfrichter im
+Browser durch die Termindatei im Ordner – Änderungen, die ohne Ordnerzugriff gemacht wurden, gingen verloren. Verlorenes ist
+im Bericht nicht wiederherstellbar (nur aus einer danach gesicherten Termindatei).
+
+Umgesetzt im Arbeitszweig (Rückkehrpunkt Beta 88, Commit `6793e84`):
+1. **Aufbau:** oben „1. Liga und Saison“ mit Liga, Saison, Speicherort der Saison, Sichern/Einlesen und Meldungen (Meldungen
+   waren im Einsatzplan bisher nicht zu sehen); darunter der Umschalter Ligabericht / Kampfrichter-Einsatzplan.
+2. **Nichts geht verloren:** Änderungszeit je Angabe (Termine: Beginn, Ort, Art, E1, E2; Kampfrichter: Name, gewünschte Anzahl,
+   Bemerkung, Verfügbarkeit je Tag), Gelöschtes als Vermerk; beim Zusammenführen gilt je Angabe die spätere Änderung, Fehlendes
+   löscht nichts. Alte Daten einmalig mit Zeit versehen.
+3. **Ordner je Liga und Saison** mit Termindatei `wtb-ligabericht_TERMINE_<Liga>-<Jahr>.json`; Prüfung gegen andere Saisons;
+   Zusammenführen beim Verbinden, Wiederverbinden (auch nach entzogenem Zugriff) und Neu-Einlesen; ohne Zugriff eingelesene
+   Wettkämpfe warten und kommen beim Verbinden hinein; der Ordner aus Beta 87/88 ist neu zu wählen.
+4. **Sichern** je Saison (gleiche Datei wie im Ordner, Version 3). Saisonwahl immer mit Vorjahr und nächstem Jahr.
+5. Browser-Tests: Ordner je Saison (abgelehnte Ordner, Zusammenführen, anderer Rechner ändert die Termindatei während
+   kein Zugriff besteht, Wiederverbinden, Datei aus dem Ordner genommen, wartende Wettkämpfe, Trennen); Termine einlesen
+   (erneut, ältere Sicherung, neuere Datei eines anderen Rechners, gelöschter Termin bleibt gelöscht und kommt beim erneuten
+   Eintragen mit alten Angaben zurück).
+
 ## Liste nach Beta 87 – umgesetzt in Beta 88 (veröffentlicht 01.01.2027, Commit `6793e84`)
 
 Umgesetzt 01.01.2027 (alle 3 Punkte und Punkt 4). Rückkehrpunkt: Beta 87 (Commit `8b3f90f`). Live geprüft: Service Worker
