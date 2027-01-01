@@ -46,6 +46,7 @@ module.exports = {
     await r.goto(base + 'bericht.html'); await r.waitForSelector('#rp-league option', { state: 'attached' }); await wait(r, 300);
     await r.click('[data-rp-dir=pick]'); await wait(r, 800);
     assert.match(await r.textContent('#rp-msg'), /Ordner „Oberliga 2026“: 3 Wettkämpfe eingelesen/, 'auch der Unterordner: ' + await r.textContent('#rp-msg') + ' / ' + await r.textContent('#rp-folder'));
+    assert.equal(await r.$eval('#rp-year', (x) => x.value), '2026', 'Saison des neuesten Wettkampfs im Ordner');
     assert.match(await r.textContent('#rp-folder'), /verbunden/);
     assert.equal(await r.$('#rp-played [data-rp-del]'), null, 'kein „Entfernen“ – der Bericht löscht keine Dateien');
     assert.ok(await r.evaluate(() => 'wtb-ligabericht_TERMINE.json' in window.__dir.files), 'Termindatei im Ordner angelegt');
@@ -67,6 +68,50 @@ module.exports = {
     // Trennen: wieder Browserspeicher, „Entfernen“ wieder da
     await r.click('[data-rp-dir=off]'); await wait(r, 300);
     assert.ok(await r.$('#rp-played [data-rp-del]'), 'ohne Ordner wieder „Entfernen“');
+  },
+
+  async 'Liga und Saison: nach dem Einlesen und bei leerer Auswahl (z. B. nach dem Jahreswechsel) zeigt der Bericht die passende Saison'({ base, context }) {
+    const ctx = await context({ viewport: { width: 1280, height: 900 } });
+    const p = await ctx.newPage();
+    await newMatch(p, base, OL);
+    const tpl = (await dbMatches(p))[0];
+    const t1 = '2026-11-02T10:00:00.000Z';
+    const r = await ctx.newPage();
+    await r.goto(base + 'bericht.html'); await r.waitForSelector('#rp-league option', { state: 'attached' }); await wait(r, 300);
+    const sel = () => r.evaluate(() => document.getElementById('rp-league').value + ' ' + document.getElementById('rp-year').value);
+    // Wettkämpfe zweier Saisons: angezeigt wird die des neuesten
+    await r.setInputFiles('#rp-files', [
+      { name: 'a.json', mimeType: 'application/json', buffer: Buffer.from(fileOf(tpl, 'a', '2025-10-11', 'T1', 'T2', 300, t1)) },
+      { name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(fileOf(tpl, 'b', '2026-09-19', 'T2', 'T3', 300, t1)) },
+      { name: 'c.json', mimeType: 'application/json', buffer: Buffer.from(fileOf(tpl, 'c', '2026-09-26', 'T3', 'T1', 300, t1)) }
+    ]); await wait(r, 800);
+    assert.equal(await r.textContent('#rp-msg'), 'Eingelesen: 3 neu – 2 für Oberliga 2026 (angezeigt), 1 für Oberliga 2025.');
+    assert.equal(await sel(), 'oberliga 2026');
+    // Termine Landesliga 2027 → dorthin
+    await r.setInputFiles('#rp-up-load', { name: 'termine.json', mimeType: 'application/json', buffer: fs.readFileSync(TERMINE_LL) }); await wait(r, 500);
+    assert.equal(await sel(), 'landesliga 2027');
+    // Oberliga 2027 von Hand gewählt (noch leer): bleibt, solange man dort ist
+    await r.selectOption('#rp-league', 'oberliga'); await wait(r, 300);
+    assert.equal(await sel(), 'oberliga 2027');
+    // Neu öffnen (wie nach dem Jahreswechsel mit leerer Saison): Ligabericht springt auf die Saison des neuesten Wettkampfs
+    await r.reload(); await r.waitForSelector('#rp-league option', { state: 'attached' }); await wait(r, 500);
+    assert.equal(await sel(), 'oberliga 2026');
+    // In den Einsatzplan wechseln: Oberliga 2026 hat dort nichts → Saison des nächsten Termins (Landesliga 2027)
+    await r.click('[data-rp-mode=kr]'); await wait(r, 300);
+    assert.equal(await sel(), 'landesliga 2027');
+    assert.equal(await r.$$eval('#rp-kr-assign tbody tr:not(.kr-hints)', (t) => t.length), 10);
+    // zurück in den Ligabericht: Landesliga 2027 hat Termine → bleibt
+    await r.click('[data-rp-mode=bericht]'); await wait(r, 300);
+    assert.equal(await sel(), 'landesliga 2027');
+    // Einsatzplan mit angelegten Kampfrichtern in einer Saison ohne Termine: bleibt (dort wird gerade geplant)
+    await r.click('[data-rp-mode=kr]'); await wait(r, 200);
+    await r.selectOption('#rp-league', 'oberliga'); await wait(r, 200); await r.selectOption('#rp-year', '2027'); await wait(r, 200);
+    await r.fill('#rp-kr-name', 'Anna Alt'); await r.click('#rp-kr-form button[type=submit]'); await wait(r, 300);
+    await r.click('[data-rp-mode=bericht]'); await wait(r, 200);
+    assert.equal(await sel(), 'oberliga 2026', 'Ligabericht: Oberliga 2027 ohne Wettkämpfe → 2026');
+    await r.selectOption('#rp-year', '2027'); await wait(r, 200);
+    await r.click('[data-rp-mode=kr]'); await wait(r, 300);
+    assert.equal(await sel(), 'oberliga 2027', 'Einsatzplan: Pool mit Kampfrichtern bleibt');
   },
 
   async 'Kampfrichter-Einsatzplan: Pool je Liga und Saison, Verfügbarkeit, Einteilung mit Hinweisen, PDF nur mit der Einteilung'({ base, context }) {

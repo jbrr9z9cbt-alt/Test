@@ -6,11 +6,22 @@ Noch keine Punkte.
 
 ## Liste nach Beta 87 – umgesetzt in Beta 88 (noch nicht veröffentlicht)
 
-Umgesetzt 01.01.2027 im Arbeitszweig (alle 3 Punkte). Rückkehrpunkt: Beta 87 (Commit `8b3f90f`). Hinweise zur Umsetzung:
+Umgesetzt 01.01.2027 im Arbeitszweig (alle 3 Punkte und Punkt 4). Rückkehrpunkt: Beta 87 (Commit `8b3f90f`). Hinweise zur Umsetzung:
 - Punkt 1: Die Meldung zählt „neu“, „aktualisiert“ (Beginn, Ort, kampflos oder Einteilung geändert) und „schon vorhanden“;
   bei Terminen mehrerer Ligen bzw. Saisons z. B. „11 Termine eingelesen: 10 für Landesliga 2027 (angezeigt), 1 für Oberliga
   2027.“ Der Bereich (Ligabericht bzw. Einsatzplan) bleibt, nur Liga und Saison wechseln.
 - Punkt 3: Mehrfache Leerzeichen im Namen werden zu einem; Umbenennen mit Enter oder Verlassen des Feldes.
+- Punkt 4 (dazugekommen 01.01.2027, „löse es bitte für den Liga-Bericht und die Kampfrichtereinteilung“): **Liga und
+  Saison passend anzeigen.** Aufgefallen beim Testen nach dem Jahreswechsel: Ein Bericht startet mit Saison 2027; eingelesene
+  Wettkampfdateien von 2026 waren dann nicht zu sehen. Jetzt:
+  - Nach dem Einlesen von **Wettkampfdateien** springt der Bericht auf Liga und Saison des neuesten eingelesenen Wettkampfs;
+    die Meldung nennt sie („Eingelesen: 4 neu – Oberliga 2026.“, bei mehreren „2 für Oberliga 2026 (angezeigt), 1 für
+    Oberliga 2025“). Ebenso nach „Ordner wählen …“ / „wieder verbinden“ (neuester Wettkampf im Ordner) und nach dem
+    Hineinziehen in den Ordner (Saison der hineingezogenen Dateien). **Termine**: wie Punkt 1.
+  - Zeigt die gewählte Liga und Saison **beim Öffnen oder beim Wechsel des Bereichs** nichts: Ligabericht → Saison des
+    neuesten Wettkampfs (sonst des nächsten Termins), Einsatzplan → Saison des nächsten Termins (ab heute, sonst des letzten),
+    jeweils zuerst in der gewählten Liga. Hat die Auswahl Daten (Einsatzplan: auch angelegte Kampfrichter), bleibt sie; eine
+    von Hand gewählte leere Saison bleibt, solange man im Bereich bleibt.
 
 Die Punkte im Einzelnen:
 

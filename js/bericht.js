@@ -88,12 +88,78 @@
     R.setTeams(st.teams, names);
   }
 
+  // ---------- Liga und Saison der eingelesenen Daten anzeigen ----------
+
+  /** Einträge ({ league, date }) nach Liga und Saison gruppieren, die größte Gruppe zuerst. */
+  function groupsOf(items) {
+    var g = {};
+    items.forEach(function (x) {
+      var y = yearOf(x && x.date);
+      if (!y || !x.league) return;
+      var k = x.league + '|' + y;
+      g[k] = g[k] || { league: x.league, year: y, n: 0 };
+      g[k].n++;
+    });
+    return Object.keys(g).map(function (k) { return g[k]; })
+      .sort(function (a, b) { return b.n - a.n || b.year - a.year || a.league.localeCompare(b.league); });
+  }
+  function groupLabel(g) { return esc(leagueOf(g.league).short) + ' ' + g.year; }
+  function sameGroup(a, b) { return !!a && !!b && a.league === b.league && a.year === b.year; }
+  /** Liga und Saison des Eintrags mit dem spätesten Datum. */
+  function newestGroup(items) {
+    var x = items.filter(function (i) { return i && i.league && yearOf(i.date); })
+      .reduce(function (a, b) { return !a || b.date > a.date ? b : a; }, null);
+    return x ? { league: x.league, year: yearOf(x.date) } : null;
+  }
+  /** Liga und Saison des nächsten Termins (ab heute), sonst des letzten. */
+  function nextTerminGroup(ups) {
+    var t = today(), list = ups.filter(function (u) { return u && u.league && yearOf(u.date); })
+      .sort(function (a, b) { return a.date.localeCompare(b.date); });
+    var u = list.filter(function (x) { return x.date >= t; })[0] || list[list.length - 1];
+    return u ? { league: u.league, year: yearOf(u.date) } : null;
+  }
+  function showGroup(g) {
+    if (!g) return false;
+    var changed = g.league !== st.league || g.year !== st.year;
+    st.league = g.league; st.year = g.year;
+    pref('liga', st.league); pref('jahr', String(st.year));
+    return changed;
+  }
+  /** „Oberliga 2026“ bzw. „3 für Oberliga 2026 (angezeigt), 1 für Landesliga 2026“. */
+  function whereText(items, shown) {
+    var gs = groupsOf(items);
+    if (!gs.length) return '';
+    if (gs.length === 1) return groupLabel(gs[0]);
+    gs.sort(function (a, b) { return (sameGroup(b, shown) ? 1 : 0) - (sameGroup(a, shown) ? 1 : 0); });
+    return gs.map(function (g) { return g.n + ' für ' + groupLabel(g) + (sameGroup(g, shown) ? ' (angezeigt)' : ''); }).join(', ');
+  }
+  function recordItems() { return st.records.map(function (r) { return { league: r.match.league || R.leagues[0].key, date: r.match.date }; }); }
+  /**
+   * Zeigt der gewählte Bereich für Liga und Saison nichts (z. B. nach dem Jahreswechsel), auf die passende Saison springen:
+   * im Ligabericht die des neuesten Wettkampfs, im Einsatzplan die des nächsten Termins – zuerst in der gewählten Liga.
+   * Eine gewählte Liga und Saison mit Daten bleibt, wie sie ist.
+   */
+  function ensureVisible() {
+    var here = function (x) { return (x.league || R.leagues[0].key) === st.league && yearOf(x.date) === st.year; };
+    var recs = recordItems(), ups = st.upcoming;
+    if (st.mode === 'kr') {
+      if (ups.some(here) || st.judges.some(function (j) { return j.league === st.league && j.year === st.year; })) return false;
+      var mine = ups.filter(function (u) { return u.league === st.league; });
+      return showGroup(nextTerminGroup(mine.length ? mine : ups));
+    }
+    if (recs.some(here) || ups.some(here)) return false;
+    var own = recs.filter(function (r) { return r.league === st.league; });
+    var ownUp = ups.filter(function (u) { return u.league === st.league; });
+    return showGroup(newestGroup(own) || nextTerminGroup(ownUp) || newestGroup(recs) || nextTerminGroup(ups));
+  }
+
   // ---------- Einlesen ----------
 
   /** Einen Wettkampf aufnehmen; doppelte (gleiche Kennung oder gleiche Begegnung am selben Tag): der neueste Stand zählt. */
   function addMatch(m, names, file, counts) {
     if (!m || !m.id || !m.apparatus || !m.homeTeamId || !m.guestTeamId) { counts.bad++; return; }
     m = R.prepare(JSON.parse(JSON.stringify(m)));
+    if (counts.seen) counts.seen.push({ league: m.league || R.leagues[0].key, date: m.date });
     var rec = { match: m, names: names || null, file: file, importedAt: new Date().toISOString() };
     var dup = st.records.filter(function (r) { return r.match.id === m.id || sameFixture(r.match, m); });
     if (dup.length) {
@@ -106,7 +172,7 @@
   }
 
   function readFiles(files) {
-    var counts = { added: 0, updated: 0, older: 0, bad: 0 }, errors = [];
+    var counts = { added: 0, updated: 0, older: 0, bad: 0, seen: [] }, errors = [];
     var list = Array.prototype.slice.call(files || []);
     if (!list.length) return;
     if (st.dir && st.dirOk) return copyIntoDir(list);
@@ -143,8 +209,10 @@
       if (counts.updated) parts.push(counts.updated + ' aktualisiert');
       if (counts.older) parts.push(counts.older + ' älter als der vorhandene Stand – nicht übernommen');
       if (counts.bad) parts.push(counts.bad + ' ungültig');
-      msg((parts.length ? 'Eingelesen: ' + parts.join(', ') + '.' : '') + (errors.length ? '<br>Nicht eingelesen: ' + errors.join('; ') : ''), errors.length && !parts.length);
-      // Neu eingelesene Saison gleich anzeigen, wenn bisher keine gewählt war
+      // Liga und Saison der eingelesenen Wettkämpfe gleich anzeigen (bei mehreren die des neuesten)
+      var shown = newestGroup(counts.seen), where = whereText(counts.seen, shown);
+      showGroup(shown);
+      msg((parts.length ? 'Eingelesen: ' + parts.join(', ') + (where ? ' – ' + where : '') + '.' : '') + (errors.length ? '<br>Nicht eingelesen: ' + errors.join('; ') : ''), errors.length && !parts.length);
       renderAll();
     });
   }
@@ -168,8 +236,12 @@
     return next();
   }
 
-  /** Den verbundenen Ordner einlesen: Die Wettkämpfe sind genau die Dateien darin; die Termindatei gilt für Termine und Kampfrichter. */
-  function readDir() {
+  /**
+   * Den verbundenen Ordner einlesen: Die Wettkämpfe sind genau die Dateien darin; die Termindatei gilt für Termine und
+   * Kampfrichter. jump: 'newest' (Ordner gewählt) = auf die Saison des neuesten Wettkampfs springen; eine Liste
+   * ({ league, date }, hineinkopierte Dateien) = auf deren Saison springen; sonst nur, wenn die Auswahl leer ist.
+   */
+  function readDir(jump) {
     var counts = { added: 0, updated: 0, older: 0, bad: 0 }, errors = [], termine = null;
     return listJson(st.dir, '', 0).then(function (files) {
       st.records = [];
@@ -195,6 +267,9 @@
       return saveAll(!termine);
     }).then(function () {
       var n = st.records.length;
+      if (jump === 'newest') showGroup(newestGroup(recordItems()) || nextTerminGroup(st.upcoming));
+      else if (Array.isArray(jump) && jump.length) showGroup(newestGroup(jump));
+      else ensureVisible();
       msg('Ordner „' + esc(st.dir.name) + '“: ' + n + (n === 1 ? ' Wettkampf' : ' Wettkämpfe') + ' eingelesen' +
         (counts.older ? ' (' + counts.older + ' ältere Fassung' + (counts.older === 1 ? '' : 'en') + ' übergangen)' : '') + '.' +
         (errors.length ? '<br>Nicht eingelesen: ' + errors.join('; ') : ''), errors.length && !n);
@@ -211,9 +286,15 @@
 
   /** „Dateien wählen“ bzw. Hineinziehen im Ordnermodus: Dateien in den Ordner kopieren (gleicher Inhalt nur einmal), dann einlesen. */
   function copyIntoDir(list) {
+    var seen = [];
     return list.reduce(function (p, f) {
       return p.then(function () {
         return f.text().then(function (text) {
+          try {
+            var d = JSON.parse(text);
+            (d && d.format === MATCH_FORMAT ? [d.match] : d && d.format === BACKUP_FORMAT && Array.isArray(d.matches) ? d.matches : [])
+              .forEach(function (m) { if (m) seen.push({ league: m.league || R.leagues[0].key, date: m.date }); });
+          } catch (e) { /* ungültige Datei: wird beim Einlesen gemeldet */ }
           var tryName = function (k) {
             var name = k ? f.name.replace(/(\.json)?$/i, ' (' + (k + 1) + ').json') : f.name;
             return st.dir.getFileHandle(name).then(function (h) {
@@ -227,13 +308,13 @@
           });
         });
       });
-    }, Promise.resolve()).then(readDir).catch(function (e) { msg('Dateien konnten nicht in den Ordner kopiert werden: ' + esc(e.message), true); });
+    }, Promise.resolve()).then(function () { return readDir(seen); }).catch(function (e) { msg('Dateien konnten nicht in den Ordner kopiert werden: ' + esc(e.message), true); });
   }
 
   function connectDir(h) {
     st.dir = h; st.dirOk = true;
     // Den Ordner für den nächsten Besuch merken (Chrome/Edge speichern den Zugriff im Browser)
-    return kvPut('dir', h).catch(function () {}).then(readDir);
+    return kvPut('dir', h).catch(function () {}).then(function () { return readDir('newest'); });
   }
 
   function pickDir() {
@@ -245,7 +326,7 @@
     st.dir.requestPermission({ mode: 'readwrite' }).then(function (perm) {
       if (perm !== 'granted') { msg('Ohne Erlaubnis kann der Bericht den Ordner nicht lesen.', true); return; }
       st.dirOk = true;
-      return readDir();
+      return readDir('newest');
     });
   }
 
@@ -664,14 +745,12 @@
     return f.text().then(function (text) {
       var data = JSON.parse(text);
       if (!data || data.format !== UP_FORMAT || !Array.isArray(data.upcoming)) throw new Error('Keine Termindatei des Ligaberichts.');
-      var neu = 0, akt = 0, total = 0, groups = {};
+      var neu = 0, akt = 0, total = 0, read = [];
       data.upcoming.forEach(function (u) {
         if (!u || !u.date || !u.homeTeamId || !u.guestTeamId || !u.league || !yearOf(u.date)) return;
         if (u.forfeit !== 'home' && u.forfeit !== 'guest') delete u.forfeit;
         total++;
-        var g = u.league + '|' + yearOf(u.date);
-        groups[g] = groups[g] || { league: u.league, year: yearOf(u.date), n: 0 };
-        groups[g].n++;
+        read.push(u);
         var have = st.upcoming.filter(function (x) { return sameFixture(x, u); })[0];
         if (have) {
           // vorhandener Termin: Art (kampflos), Beginn, Ort und Einteilung aus der Datei übernehmen, wenn sie sich unterscheiden
@@ -688,21 +767,17 @@
         if (!j || !j.id || !j.name || !j.year || !j.league) return;
         st.judges = st.judges.filter(function (x) { return x.id !== j.id; }).concat([j]); k++;
       });
-      var list = Object.keys(groups).map(function (g) { return groups[g]; })
-        .sort(function (a, b) { return b.n - a.n || b.year - a.year || a.league.localeCompare(b.league); });
-      if (list.length) {
-        st.league = list[0].league; st.year = list[0].year;
-        pref('liga', st.league); pref('jahr', String(st.year));
-      }
-      msg(termineMsg(list, total, neu, akt) + (k ? ' Dazu ' + k + ' Kampfrichter.' : ''));
+      var list = groupsOf(read);
+      showGroup(list[0]);
+      msg(termineMsg(read, list, total, neu, akt) + (k ? ' Dazu ' + k + ' Kampfrichter.' : ''));
       return saveAll(true).then(renderAll);
     }).catch(function (err) { msg(esc(err.message), true); });
   }
 
-  function termineMsg(groups, total, neu, akt) {
+  function termineMsg(read, groups, total, neu, akt) {
     if (!total) return 'Die Datei enthält keine Termine.';
     var tn = function (n) { return n + (n === 1 ? ' Termin' : ' Termine'); };
-    var label = function (g) { return esc(leagueOf(g.league).short) + ' ' + g.year; };
+    var label = groupLabel;
     var same = total - neu - akt, parts = [];
     if (neu) parts.push(neu + ' neu');
     if (akt) parts.push(akt + ' aktualisiert');
@@ -713,7 +788,7 @@
       if (!neu && !akt) return (total === 1 ? 'Der Termin für ' + l + ' war' : 'Alle ' + tn(total) + ' für ' + l + ' waren') + ' schon vorhanden.';
       return tn(total) + ' für ' + l + ' eingelesen' + (mixed ? ': ' + parts.join(', ') : '') + '.';
     }
-    var where = groups.map(function (g, i) { return g.n + ' für ' + label(g) + (i === 0 ? ' (angezeigt)' : ''); }).join(', ');
+    var where = whereText(read, groups[0]);
     if (!neu && !akt) return 'Alle ' + tn(total) + ' waren schon vorhanden: ' + where + '.';
     return tn(total) + ' eingelesen' + (mixed ? ' (' + parts.join(', ') + ')' : '') + ': ' + where + '.';
   }
@@ -850,7 +925,7 @@
     });
     document.addEventListener('click', function (e) {
       var mode = e.target.closest('[data-rp-mode]'), dir = e.target.closest('[data-rp-dir]');
-      if (mode) { st.mode = mode.getAttribute('data-rp-mode'); pref('modus', st.mode); renderAll(); return; }
+      if (mode) { st.mode = mode.getAttribute('data-rp-mode'); pref('modus', st.mode); ensureVisible(); renderAll(); return; }
       if (dir) {
         var a = dir.getAttribute('data-rp-dir');
         if (a === 'pick') pickDir(); else if (a === 'again') reconnectDir(); else if (a === 'off') disconnectDir(); else if (a === 'reload') readDir();
@@ -936,6 +1011,7 @@
     st.league = pref('liga') && R.leagues.some(function (l) { return l.key === pref('liga'); }) ? pref('liga') : R.leagues[0].key;
     st.year = parseInt(pref('jahr'), 10) || new Date().getFullYear();
     st.mode = pref('modus') === 'kr' ? 'kr' : 'bericht';
+    ensureVisible();
     wire();
     renderAll();
     // Gemerkter Ordner: ist der Zugriff noch erlaubt, gleich einlesen – sonst „wieder verbinden“ anbieten

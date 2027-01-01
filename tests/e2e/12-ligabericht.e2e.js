@@ -29,9 +29,8 @@ module.exports = {
       fileOf(tpl, 'c', '2026-10-10', 'T3', 'T1', 300, 'final', t1),
       fileOf(tpl, 'd', '2026-10-24', 'T4', 'T7', 300, 'open', t1)
     ]); await wait(r, 800);
-    assert.match(await r.textContent('#rp-msg'), /4 neu/);
-    // Saison 2026 wählen (der Bericht beginnt mit der laufenden Saison; so hängt der Test nicht vom heutigen Datum ab)
-    await r.selectOption('#rp-year', '2026'); await wait(r, 300);
+    assert.equal(await r.textContent('#rp-msg'), 'Eingelesen: 4 neu – Oberliga 2026.');
+    assert.equal(await r.$eval('#rp-year', (x) => x.value), '2026', 'springt auf die Saison der eingelesenen Wettkämpfe');
     // Stand = Tag des letzten stattgefundenen Wettkampfs (auch ein noch offener zählt)
     assert.match(await r.textContent('#uebersicht .ps-meta'), /^Stand 24\.10\.2026/);
     // älterer Stand desselben Wettkampfs wird nicht übernommen

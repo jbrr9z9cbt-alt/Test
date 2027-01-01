@@ -351,7 +351,12 @@ Die Regeln sind in der App **nicht änderbar** (auf der Seite „Regeln“ zusam
 Eigene, nicht verlinkte Seite **`bericht.html`** (z. B. `…/Test/bericht.html`), am PC in Chrome oder Edge; funktioniert auch
 ohne Internet, sobald sie einmal geöffnet war. Die Daten bleiben im Browser dieses Rechners (eigene Datenbank, getrennt von
 der App) bzw. im gewählten Ordner; nichts wird hochgeladen. Oben wählt man den Bereich **Ligabericht** oder
-**Kampfrichter-Einsatzplan** (seit Beta 87); Liga und Saison gelten für beide.
+**Kampfrichter-Einsatzplan** (seit Beta 87); Liga und Saison gelten für beide. **Liga und Saison anzeigen** (seit Beta 88):
+Nach dem Einlesen von Wettkampfdateien, Terminen oder einem Ordner springt der Bericht auf Liga und Saison der eingelesenen
+Daten (Wettkämpfe: die des neuesten; Termine: die mit den meisten; die Meldung nennt sie, z. B. „Eingelesen: 4 neu – Oberliga
+2026.“). Zeigt die gewählte Liga und Saison beim Öffnen oder beim Wechsel des Bereichs nichts (z. B. nach dem Jahreswechsel),
+springt er im Ligabericht auf die Saison des neuesten Wettkampfs, im Einsatzplan auf die des nächsten Termins – zuerst in der
+gewählten Liga. Hat die Auswahl Daten (im Einsatzplan auch schon angelegte Kampfrichter), bleibt sie.
 
 - **Ordner** (seit Beta 87, nur Chrome und Edge am PC/Mac): „Ordner wählen …“ – der Bericht liest beim Öffnen alle
   Wettkampfdateien darin (auch in Unterordnern, zwei Ebenen) selbst ein; neue Dateien der Vereine nur noch hineinlegen und
