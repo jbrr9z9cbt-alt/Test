@@ -2,7 +2,14 @@
 
 ## Liste nach Beta 88
 
-Noch keine Punkte.
+1. **Ligabericht: Speicherort als Ampel** (gewünscht 01.01.2027). Vor „Speicherort für <Liga Jahr>“ ein farbiger Punkt, die
+   Zeile leicht in derselben Farbe hinterlegt:
+   - **Grün** – Ordner verbunden: jede Änderung wird sofort in der Termindatei im Ordner gespeichert.
+   - **Gelb** – Ordner gewählt, aber gerade kein Zugriff (z. B. nach einem Neustart des Browsers): Änderungen nur im Browser,
+     „wieder verbinden“ übernimmt alles (mit Anzahl wartender Wettkämpfe).
+   - **Rot** – kein Ordner: nur im Browser dieses Rechners gespeichert (geht mit den Browserdaten verloren).
+   Farben zusätzlich mit Text (nicht nur Farbe), in beiden Bereichen sichtbar, da oben in „1. Liga und Saison“. Browser-Test
+   für alle drei Zustände.
 
 ## Umbau Datenverwaltung Ligabericht – umgesetzt in Beta 89 (veröffentlicht 01.01.2027, Commit `313b575`)
 
