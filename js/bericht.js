@@ -597,7 +597,7 @@
     }).join('') + '<th>Bemerkung</th><th></th></tr>';
     var rows = js.map(function (j) {
       var jobs = judgeJobs(j.id), over = j.wanted != null && jobs.length > j.wanted;
-      return '<tr><td class="kr-name">' + esc(j.name) + '</td>' +
+      return '<tr><td class="kr-name"><input type="text" data-kr-rename="' + esc(j.id) + '" value="' + esc(j.name) + '" aria-label="Name" title="Name ändern"></td>' +
         '<td class="num kr-want' + (over ? ' over' : '') + '">' + jobs.length + ' von <input type="number" min="0" max="99" data-kr-want="' + esc(j.id) + '" value="' + (j.wanted == null ? '' : j.wanted) + '" aria-label="gewünschte Anzahl"></td>' +
         days.map(function (d) {
           var job = jobs.filter(function (x) { return x.u.date === d; });
@@ -643,7 +643,7 @@
       '<div class="ps-head"><div class="ps-title">' + R.printLogo + '<div class="ps-titletext"><div class="ps-league">' + esc(lg.short + ' ' + st.year) + '</div>' +
       '<div class="ps-doc">Kampfrichter-Einsatzplan</div></div></div>' +
       '<div class="ps-meta"><strong>Stand ' + esc(R.fmtDate(today())) + '</strong><br><span class="sub">' + list.length + ' Wettkämpfe</span></div></div>' +
-      '<div class="rb-sec"><div class="rb-h">Einteilung<span>E1 = Oberkampfrichter · E2 = Kampfrichter</span></div>' +
+      '<div class="rb-sec"><div class="rb-h">Einteilung<span>E1 = Oberkampfrichter</span></div>' +
       '<table class="rb"><thead><tr><th>Datum</th><th>Beginn</th><th>Heim – Gast · Ort</th><th>E1</th><th>E2</th></tr></thead><tbody>' +
       (rows || '<tr><td colspan="5" class="muted">Noch keine Termine eingetragen.</td></tr>') + '</tbody></table></div>' +
       '</section></div>';
@@ -654,6 +654,68 @@
   function teamOptions(sel) {
     var teams = R.leagueTeams(st.league).slice().sort(function (a, b) { return a.name.localeCompare(b.name); });
     return '<option value="">– wählen –</option>' + teams.map(function (t) { return '<option value="' + esc(t.id) + '"' + (t.id === sel ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join('');
+  }
+
+  /**
+   * Termindatei einlesen. Danach springt der Bericht auf Liga und Saison der eingelesenen Termine (bei mehreren auf die mit den
+   * meisten) und meldet, wie viele neu, aktualisiert oder schon vorhanden waren.
+   */
+  function loadTermine(f) {
+    return f.text().then(function (text) {
+      var data = JSON.parse(text);
+      if (!data || data.format !== UP_FORMAT || !Array.isArray(data.upcoming)) throw new Error('Keine Termindatei des Ligaberichts.');
+      var neu = 0, akt = 0, total = 0, groups = {};
+      data.upcoming.forEach(function (u) {
+        if (!u || !u.date || !u.homeTeamId || !u.guestTeamId || !u.league || !yearOf(u.date)) return;
+        if (u.forfeit !== 'home' && u.forfeit !== 'guest') delete u.forfeit;
+        total++;
+        var g = u.league + '|' + yearOf(u.date);
+        groups[g] = groups[g] || { league: u.league, year: yearOf(u.date), n: 0 };
+        groups[g].n++;
+        var have = st.upcoming.filter(function (x) { return sameFixture(x, u); })[0];
+        if (have) {
+          // vorhandener Termin: Art (kampflos), Beginn, Ort und Einteilung aus der Datei übernehmen, wenn sie sich unterscheiden
+          var ch = false;
+          ['forfeit', 'time', 'venue', 'e1', 'e2'].forEach(function (k) { if ((have[k] || '') !== (u[k] || '')) { if (u[k]) have[k] = u[k]; else delete have[k]; ch = true; } });
+          if (ch) akt++;
+          return;
+        }
+        st.upcoming.push(u); neu++;
+      });
+      // Kampfrichter (ab Version 2 der Termindatei): gleiche Kennung ersetzt, neue kommen dazu
+      var k = 0;
+      (Array.isArray(data.judges) ? data.judges : []).forEach(function (j) {
+        if (!j || !j.id || !j.name || !j.year || !j.league) return;
+        st.judges = st.judges.filter(function (x) { return x.id !== j.id; }).concat([j]); k++;
+      });
+      var list = Object.keys(groups).map(function (g) { return groups[g]; })
+        .sort(function (a, b) { return b.n - a.n || b.year - a.year || a.league.localeCompare(b.league); });
+      if (list.length) {
+        st.league = list[0].league; st.year = list[0].year;
+        pref('liga', st.league); pref('jahr', String(st.year));
+      }
+      msg(termineMsg(list, total, neu, akt) + (k ? ' Dazu ' + k + ' Kampfrichter.' : ''));
+      return saveAll(true).then(renderAll);
+    }).catch(function (err) { msg(esc(err.message), true); });
+  }
+
+  function termineMsg(groups, total, neu, akt) {
+    if (!total) return 'Die Datei enthält keine Termine.';
+    var tn = function (n) { return n + (n === 1 ? ' Termin' : ' Termine'); };
+    var label = function (g) { return esc(leagueOf(g.league).short) + ' ' + g.year; };
+    var same = total - neu - akt, parts = [];
+    if (neu) parts.push(neu + ' neu');
+    if (akt) parts.push(akt + ' aktualisiert');
+    if (same) parts.push(same + ' schon vorhanden');
+    var mixed = parts.length > 1 || akt > 0;
+    if (groups.length === 1) {
+      var l = label(groups[0]);
+      if (!neu && !akt) return (total === 1 ? 'Der Termin für ' + l + ' war' : 'Alle ' + tn(total) + ' für ' + l + ' waren') + ' schon vorhanden.';
+      return tn(total) + ' für ' + l + ' eingelesen' + (mixed ? ': ' + parts.join(', ') : '') + '.';
+    }
+    var where = groups.map(function (g, i) { return g.n + ' für ' + label(g) + (i === 0 ? ' (angezeigt)' : ''); }).join(', ');
+    if (!neu && !akt) return 'Alle ' + tn(total) + ' waren schon vorhanden: ' + where + '.';
+    return tn(total) + ' eingelesen' + (mixed ? ' (' + parts.join(', ') + ')' : '') + ': ' + where + '.';
   }
 
   function renderControls() {
@@ -772,6 +834,17 @@
       } else if (t.matches('[data-kr-note]')) {
         var jn = judgeById(t.getAttribute('data-kr-note'));
         if (jn) { jn.note = t.value.trim(); u = true; }
+      } else if (t.matches('[data-kr-rename]')) {
+        // Name ändern: Verfügbarkeit und Einteilung hängen an der Kennung und bleiben erhalten
+        var jr = judgeById(t.getAttribute('data-kr-rename')), nn = t.value.trim().replace(/\s+/g, ' ');
+        if (!jr) return;
+        if (!nn) { msg('Der Name darf nicht leer sein – „' + esc(jr.name) + '“ bleibt.', true); renderAll(); return; }
+        if (poolJudges().some(function (x) { return x.id !== jr.id && x.name === nn; })) {
+          msg('„' + esc(nn) + '“ ist für ' + esc(leagueOf(st.league).short) + ' ' + st.year + ' schon angelegt – „' + esc(jr.name) + '“ bleibt.', true); renderAll(); return;
+        }
+        if (nn === jr.name) { t.value = nn; return; }
+        msg('„' + esc(jr.name) + '“ heißt jetzt „' + esc(nn) + '“.');
+        jr.name = nn; u = true;
       }
       if (u) saveAll(true).then(renderAll);
     });
@@ -838,37 +911,13 @@
     $('rp-up-save').addEventListener('click', function () {
       download('wtb-ligabericht_TERMINE_' + today() + '.json', JSON.stringify(termineData(), null, 2));
     });
-    $('rp-up-load').addEventListener('change', function (e) {
+    var onTermine = function (e) {
       var f = e.target.files[0];
       e.target.value = '';
-      if (!f) return;
-      f.text().then(function (text) {
-        var data = JSON.parse(text);
-        if (!data || data.format !== UP_FORMAT || !Array.isArray(data.upcoming)) throw new Error('Keine Termindatei des Ligaberichts.');
-        var n = 0;
-        data.upcoming.forEach(function (u) {
-          if (!u || !u.date || !u.homeTeamId || !u.guestTeamId || !u.league) return;
-          if (u.forfeit !== 'home' && u.forfeit !== 'guest') delete u.forfeit;
-          var have = st.upcoming.filter(function (x) { return sameFixture(x, u); })[0];
-          if (have) {
-            // vorhandener Termin: Art (kampflos), Beginn, Ort und Einteilung aus der Datei übernehmen, wenn sie sich unterscheiden
-            var ch = false;
-            ['forfeit', 'time', 'venue', 'e1', 'e2'].forEach(function (k) { if ((have[k] || '') !== (u[k] || '')) { if (u[k]) have[k] = u[k]; else delete have[k]; ch = true; } });
-            if (ch) n++;
-            return;
-          }
-          st.upcoming.push(u); n++;
-        });
-        // Kampfrichter (ab Version 2 der Termindatei): gleiche Kennung ersetzt, neue kommen dazu
-        var k = 0;
-        (Array.isArray(data.judges) ? data.judges : []).forEach(function (j) {
-          if (!j || !j.id || !j.name || !j.year || !j.league) return;
-          st.judges = st.judges.filter(function (x) { return x.id !== j.id; }).concat([j]); k++;
-        });
-        msg(n + ' Termin(e)' + (k ? ' und ' + k + ' Kampfrichter' : '') + ' eingelesen.');
-        return saveAll(true).then(renderAll);
-      }).catch(function (err) { msg(esc(err.message), true); });
-    });
+      if (f) loadTermine(f);
+    };
+    $('rp-up-load').addEventListener('change', onTermine);
+    $('rp-kr-up-load').addEventListener('change', onTermine);
     $('rp-print').addEventListener('click', function () { window.print(); });
   }
 

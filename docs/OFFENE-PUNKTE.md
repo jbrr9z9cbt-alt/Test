@@ -1,6 +1,18 @@
 # Offene Punkte (noch nicht umgesetzt)
 
-## Liste nach Beta 87
+## Liste nach Beta 88
+
+Noch keine Punkte.
+
+## Liste nach Beta 87 – umgesetzt in Beta 88 (noch nicht veröffentlicht)
+
+Umgesetzt 01.01.2027 im Arbeitszweig (alle 3 Punkte). Rückkehrpunkt: Beta 87 (Commit `8b3f90f`). Hinweise zur Umsetzung:
+- Punkt 1: Die Meldung zählt „neu“, „aktualisiert“ (Beginn, Ort, kampflos oder Einteilung geändert) und „schon vorhanden“;
+  bei Terminen mehrerer Ligen bzw. Saisons z. B. „11 Termine eingelesen: 10 für Landesliga 2027 (angezeigt), 1 für Oberliga
+  2027.“ Der Bereich (Ligabericht bzw. Einsatzplan) bleibt, nur Liga und Saison wechseln.
+- Punkt 3: Mehrfache Leerzeichen im Namen werden zu einem; Umbenennen mit Enter oder Verlassen des Feldes.
+
+Die Punkte im Einzelnen:
 
 1. **Ligabericht: Termine einlesen – man sieht danach nichts** (gemeldet 27.12.2026, auf der Live-Seite Beta 87 nachgestellt).
    Das Einlesen funktioniert, der Bericht zeigt aber nur die oben gewählte Liga und Saison. Er startet mit Oberliga 2026;

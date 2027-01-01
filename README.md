@@ -367,8 +367,10 @@ der App) bzw. im gewählten Ordner; nichts wird hochgeladen. Oben wählt man den
   gleiche Begegnung am selben Tag): der neueste Stand zählt. Nicht abgeschlossene Wettkämpfe werden markiert und zählen nicht.
 - **Kommende Wettkämpfe:** Datum, Beginn (Uhrzeit), Heim, Gast und Ort eintragen (Beginn und Ort seit Beta 87, auch in der
   Liste änderbar); als Datei sicher- und wieder einlesbar („Termine und Kampfrichter sichern“ / „Termine einlesen …“,
-  Termindatei Version 2 mit Kampfrichtern und Einteilung; Version 1 wird weiter gelesen). Kommt später die Datei zu einem
-  Termin, wird aus der Terminzeile die Ergebniszeile.
+  Termindatei Version 2 mit Kampfrichtern und Einteilung; Version 1 wird weiter gelesen). Nach dem Einlesen springt der
+  Bericht auf Liga und Saison der Termine (bei mehreren auf die mit den meisten) und meldet z. B. „10 Termine für Landesliga
+  2027 eingelesen.“ bzw. „Alle 10 Termine für Landesliga 2027 waren schon vorhanden.“ (seit Beta 88); „Termine einlesen …“
+  gibt es auch im Kampfrichter-Einsatzplan. Kommt später die Datei zu einem Termin, wird aus der Terminzeile die Ergebniszeile.
 - **Kampflos** (seit Beta 86): Bei jedem Termin die **Art** wählen – Termin · Heim nicht angetreten · Gast nicht angetreten
   (auch schon beim Eintragen). Dann wird daraus eine Ergebniszeile: Sieger fett, in der Ergebnisspalte „kampflos“,
   Gerätepunkte 12:0, Wettkampfpunkte 2:0, ohne Protokollseite; unter der Liste der Hinweis „kampflos = Gegner nicht
@@ -389,7 +391,8 @@ der App) bzw. im gewählten Ordner; nichts wird hochgeladen. Oben wählt man den
     277 mm (rund 11 mm Reserve, weil der Druck je nach Rechner etwas höher ausfallen kann) und nach dem Verbreitern jedes Mal
     neu gemessen – so enden alle gleich knapp, gleich volle Protokolle haben dieselbe Schriftgröße.
 - **Kampfrichter-Einsatzplan** (seit Beta 87): ein Kampfrichter-Pool **je Liga und Saison** (Kalenderjahr; oben gewählt),
-  nur mit Namen, dazu „gewünschte Anzahl“ und „Bemerkung“; „Namen übernehmen“ holt die Namen aus einem anderen Pool
+  nur mit Namen (in der Tabelle änderbar, seit Beta 88; leer oder doppelt im selben Pool wird nicht übernommen; Verfügbarkeit
+  und Einteilung bleiben), dazu „gewünschte Anzahl“ und „Bemerkung“; „Namen übernehmen“ holt die Namen aus einem anderen Pool
   (Vorjahr derselben Liga oder die andere Liga). **Verfügbarkeitstabelle:** eine Zeile je Kampfrichter, eine Spalte je
   Wettkampftag der Liga (Wettkämpfe am selben Tag teilen sich die Spalte); Klick schaltet „verfügbar ✓“, eingeteilte Tage zeigen farbig E1/E2 und
   den Heimverein (erst nach Aufheben der Einteilung abwählbar); „Einsätze“ = eingeteilt von gewünscht. **Einteilung** je
@@ -398,7 +401,7 @@ der App) bzw. im gewählten Ordner; nichts wird hochgeladen. Oben wählt man den
   freien Kampfrichter, darunter die übrigen; Hinweise bei fehlendem E1, „nicht verfügbar“, zweimal am selben Tag und mehr
   Einsätzen als gewünscht (die Ligen haben keine gemeinsamen Termine, deshalb kein Abgleich zwischen den Pools). Kampflose Termine ohne Einteilung. **PDF** (eine A4-Seite, wie die
   Saisonübersicht): nur die Einteilung – Datum, Beginn, Heim – Gast mit Ort, E1, E2 – als Einladung an Kampfrichter und
-  Vereine, ohne Bemerkungen, Wünsche und Verfügbarkeit.
+  Vereine, ohne Bemerkungen, Wünsche und Verfügbarkeit; über der Tabelle nur der Hinweis „E1 = Oberkampfrichter“.
 - Technik: Die Seite lädt `js/app.js` im **Berichtsmodus** (`window.WTB_REPORT`): Die App startet dann nicht, stellt aber
   über `window.WTBReport` Rechenlogik, Namen und Protokolle bereit – so gibt es Protokoll und Wertung nur einmal im Code.
 

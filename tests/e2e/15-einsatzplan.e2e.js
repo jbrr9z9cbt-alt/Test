@@ -73,15 +73,24 @@ module.exports = {
     const ctx = await context({ viewport: { width: 1366, height: 900 }, acceptDownloads: true });
     const r = await ctx.newPage();
     await r.goto(base + 'bericht.html'); await r.waitForSelector('#rp-league option', { state: 'attached' }); await wait(r, 300);
-    // Termine Landesliga 2027 (mit Beginn und Ort) einlesen, dazu ein Oberliga-Termin am selben Tag
+    // Termine Landesliga 2027 (mit Beginn und Ort) einlesen – der Bericht steht auf Oberliga 2026 und springt selbst auf Landesliga 2027
+    const sel = () => r.evaluate(() => [document.getElementById('rp-league').value, document.getElementById('rp-year').value, document.querySelectorAll('#rp-upcoming tbody tr').length]);
+    assert.deepEqual((await sel()).slice(0, 2), ['oberliga', String(new Date().getFullYear())]);
     await r.setInputFiles('#rp-up-load', { name: 'termine.json', mimeType: 'application/json', buffer: fs.readFileSync(TERMINE_LL) }); await wait(r, 500);
+    assert.equal(await r.textContent('#rp-msg'), '10 Termine für Landesliga 2027 eingelesen.');
+    assert.deepEqual(await sel(), ['landesliga', '2027', 10], 'gleich sichtbar');
+    assert.match(await r.$eval('#rp-upcoming tbody tr', (t) => t.innerHTML), /value="14:00"[\s\S]*Sporthalle Stockum/, 'Beginn und Ort in der Terminliste');
+    await r.setInputFiles('#rp-up-load', { name: 'termine.json', mimeType: 'application/json', buffer: fs.readFileSync(TERMINE_LL) }); await wait(r, 500);
+    assert.equal(await r.textContent('#rp-msg'), 'Alle 10 Termine für Landesliga 2027 waren schon vorhanden.');
+    // dazu ein Oberliga-Termin am selben Tag
+    await r.selectOption('#rp-league', 'oberliga'); await wait(r, 200);
     await r.fill('#rp-up-date', '2027-01-30'); await r.selectOption('#rp-up-home', 'T1'); await r.selectOption('#rp-up-guest', 'T2');
     await r.click('#rp-up-form button[type=submit]'); await wait(r, 500);
     await r.selectOption('#rp-league', 'landesliga'); await wait(r, 200); await r.selectOption('#rp-year', '2027'); await wait(r, 300);
-    assert.match(await r.$eval('#rp-upcoming tbody tr', (t) => t.innerHTML), /value="14:00"[\s\S]*Sporthalle Stockum/, 'Beginn und Ort in der Terminliste');
     await r.click('[data-rp-mode=kr]'); await wait(r, 300);
     for (const n of ['Anna Alt', 'Bernd Bein', 'Clara Chor']) { await r.fill('#rp-kr-name', n); await r.click('#rp-kr-form button[type=submit]'); await wait(r, 200); }
-    const id = (n) => r.$eval(`#rp-kr-table tr:has(td.kr-name:text-is("${n}")) [data-kr-want]`, (i) => i.getAttribute('data-kr-want'));
+    const id = (n) => r.$eval(`#rp-kr-table tr:has(input[data-kr-rename][value="${n}"]) [data-kr-want]`, (i) => i.getAttribute('data-kr-want'));
+    const names = (pg) => pg.$$eval('#rp-kr-table input[data-kr-rename]', (t) => t.map((x) => x.value));
     const A = await id('Anna Alt'), B = await id('Bernd Bein'), C = await id('Clara Chor');
     // 7 Wettkampftage der Landesliga (zwei Spiele am 30.01. teilen sich die Spalte; der Oberliga-Termin gehört nicht dazu)
     const days = await r.$$eval('#rp-kr-table th.kr-day', (t) => t.map((x) => x.innerText.replace(/\s+/g, ' ').trim()));
@@ -121,6 +130,21 @@ module.exports = {
     assert.deepEqual(cells[3], ['', ''], 'noch offen: leer (kein „–“, kein „kein E2“)');
     assert.deepEqual(cells[1], ['Clara Chor', ''], 'E2 noch offen: leer');
     assert.doesNotMatch(await r.textContent('#einsatzplan'), /nur samstags|von 1|verfügbar/, 'ohne Bemerkungen, Wünsche, Verfügbarkeit');
+    assert.equal(await r.textContent('#einsatzplan .rb-h span'), 'E1 = Oberkampfrichter', 'ohne „E2 = Kampfrichter“');
+    // Name nachträglich ändern: Verfügbarkeit und Einteilung bleiben, Auswahl und PDF zeigen den neuen Namen
+    const ren = async (from, to) => { const f = `#rp-kr-table input[data-kr-rename][value="${from}"]`; await r.fill(f, to); await r.press(f, 'Tab'); await wait(r, 300); };
+    await ren('Bernd Bein', 'Bernd  Beinhart ');
+    assert.equal(await r.textContent('#rp-msg'), '„Bernd Bein“ heißt jetzt „Bernd Beinhart“.');
+    assert.deepEqual(await names(r), ['Anna Alt', 'Bernd Beinhart', 'Clara Chor']);
+    assert.match(await r.textContent(cell(B, '2027-01-30')), /E2/, 'Einteilung bleibt');
+    assert.match(await r.$eval(`${row(0)} >> select[data-kr-set=e2]`, (x) => x.selectedOptions[0].textContent), /^Bernd Beinhart/);
+    assert.match((await r.$$eval('#einsatzplan tbody tr', (t) => t[0].innerText)), /Anna Alt\s+Bernd Beinhart$/);
+    await ren('Bernd Beinhart', 'Anna Alt');
+    assert.match(await r.textContent('#rp-msg'), /„Anna Alt“ ist für Landesliga 2027 schon angelegt – „Bernd Beinhart“ bleibt/);
+    assert.deepEqual(await names(r), ['Anna Alt', 'Bernd Beinhart', 'Clara Chor']);
+    await ren('Bernd Beinhart', '  ');
+    assert.match(await r.textContent('#rp-msg'), /Der Name darf nicht leer sein – „Bernd Beinhart“ bleibt/);
+    await ren('Bernd Beinhart', 'Bernd Bein');
     const pdf = (await r.pdf({ preferCSSPageSize: true, printBackground: true })).toString('latin1');
     assert.equal((pdf.match(/\/Type\s*\/Page[^s]/g) || []).length, 1, 'eine Seite');
     // Sichern und in einem frischen Bericht wieder einlesen: Kampfrichter und Einteilung kommen mit
@@ -132,17 +156,22 @@ module.exports = {
     await r.click('[data-rp-mode=kr]'); await r.selectOption('#rp-league', 'oberliga'); await wait(r, 200); await r.selectOption('#rp-year', '2027'); await wait(r, 300);
     assert.match(await r.textContent('#rp-kr-table'), /Für Oberliga 2027 sind noch keine Kampfrichter angelegt/);
     assert.equal(await r.$$eval('#rp-kr-assign tbody tr:not(.kr-hints)', (t) => t.length), 1, 'nur der Oberliga-Termin');
+    // frischer Bericht: direkt im Einsatzplan einlesen („Termine einlesen …“ dort) – springt auf Landesliga 2027
     const q = await (await context({ viewport: { width: 1366, height: 900 } })).newPage();
     await q.goto(base + 'bericht.html'); await q.waitForSelector('#rp-league option', { state: 'attached' }); await wait(q, 300);
-    await q.setInputFiles('#rp-up-load', { name: 'sicherung.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(saved)) }); await wait(q, 500);
-    assert.match(await q.textContent('#rp-msg'), /11 Termin\(e\) und 3 Kampfrichter eingelesen/);
-    await q.selectOption('#rp-league', 'landesliga'); await wait(q, 200); await q.selectOption('#rp-year', '2027'); await q.click('[data-rp-mode=kr]'); await wait(q, 300);
-    assert.match((await q.$$eval('#einsatzplan tbody tr', (t) => t[0].innerText)), /Anna Alt[\s\S]*Bernd Bein/);
-    // Namen in eine andere Saison übernehmen: nur die Namen, ohne Verfügbarkeit und Einteilung
-    await q.selectOption('#rp-year', '2026'); await wait(q, 300);
-    assert.match(await q.textContent('#rp-kr-table'), /Für Landesliga 2026 sind noch keine Kampfrichter angelegt/);
+    await q.click('[data-rp-mode=kr]'); await wait(q, 200);
+    assert.ok(await q.isVisible('label:has(#rp-kr-up-load)'), 'Knopf im Einsatzplan sichtbar');
+    await q.setInputFiles('#rp-kr-up-load', { name: 'sicherung.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(saved)) }); await wait(q, 500);
+    assert.equal(await q.textContent('#rp-msg'), '11 Termine eingelesen: 10 für Landesliga 2027 (angezeigt), 1 für Oberliga 2027. Dazu 3 Kampfrichter.');
+    assert.deepEqual(await q.evaluate(() => [document.getElementById('rp-league').value, document.getElementById('rp-year').value]), ['landesliga', '2027']);
+    assert.match((await q.$$eval('#einsatzplan tbody tr', (t) => t[0].innerText)), /Anna Alt\s+Bernd Bein$/);
+    assert.deepEqual(await names(q), ['Anna Alt', 'Bernd Bein', 'Clara Chor']);
+    // Namen in einen anderen Pool (hier Oberliga 2027) übernehmen: nur die Namen, ohne Verfügbarkeit und Einteilung
+    await q.selectOption('#rp-league', 'oberliga'); await wait(q, 200); await q.selectOption('#rp-year', '2027'); await wait(q, 300);
+    assert.match(await q.textContent('#rp-kr-table'), /Für Oberliga 2027 sind noch keine Kampfrichter angelegt/);
     await q.selectOption('#rp-kr-from', 'landesliga|2027'); await q.click('[data-kr-copy]'); await wait(q, 400);
-    assert.deepEqual(await q.$$eval('#rp-kr-table td.kr-name', (t) => t.map((x) => x.textContent)), ['Anna Alt', 'Bernd Bein', 'Clara Chor']);
+    assert.deepEqual(await names(q), ['Anna Alt', 'Bernd Bein', 'Clara Chor']);
     assert.match(await q.textContent('#rp-msg'), /3 Name\(n\) aus Landesliga 2027 übernommen/);
+    assert.equal(await q.$$eval('#rp-kr-table td.kr-cell.av, #rp-kr-table td.kr-cell.job', (c) => c.length), 0, 'ohne Verfügbarkeit und Einteilung');
   }
 };

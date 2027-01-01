@@ -86,14 +86,18 @@
         <button class="btn primary" type="submit">Hinzufügen</button>
         <span class="rp-kr-copy" id="rp-kr-copy"></span>
       </form>
-      <p class="muted small">Ein Pool je Liga und Saison (oben gewählt). Klick in einen Tag schaltet „verfügbar ✓“ (z. B. nach der Umfrage); eingeteilte Tage
+      <p class="muted small">Ein Pool je Liga und Saison (oben gewählt). Namen lassen sich in der Tabelle ändern. Klick in einen Tag schaltet „verfügbar ✓“ (z. B. nach der Umfrage); eingeteilte Tage
         zeigen E1 bzw. E2. Spalte „Einsätze“: eingeteilt von gewünscht.</p>
       <div id="rp-kr-table" class="rp-kr-wrap"></div>
     </section>
 
     <section class="card rp-card">
       <h2>3. Einteilung <span class="muted small" id="rp-kr-league"></span></h2>
-      <p class="muted small">Die Termine (mit Beginn und Ort) werden unter „Ligabericht → 3. Kommende Wettkämpfe“ eingetragen oder eingelesen.
+      <div class="rp-row">
+        <label class="btn">Termine einlesen …<input type="file" id="rp-kr-up-load" accept=".json,application/json" hidden></label>
+        <span class="muted small">Termindatei (z. B. vom Ligaleiter); danach zeigt der Bericht Liga und Saison der Termine.</span>
+      </div>
+      <p class="muted small">Termine (mit Beginn und Ort) werden unter „Ligabericht → 3. Kommende Wettkämpfe“ eingetragen oder hier eingelesen.
         Oben in der Auswahl stehen die an diesem Tag verfügbaren und noch freien Kampfrichter. „noch offen“ bleibt im PDF leer;
         „niemand“ (z. B. wenn der E2 gefehlt hat) steht im PDF als Strich.</p>
       <div id="rp-kr-assign"></div>

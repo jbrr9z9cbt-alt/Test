@@ -100,6 +100,9 @@ table.rp-kr td.kr-want { white-space: nowrap; }
 table.rp-kr td.kr-want input { width: 3.2rem; font-size: .85rem; padding: .15rem .3rem; }
 table.rp-kr td.kr-want.over { color: #b45309; font-weight: 700; }
 table.rp-kr td.kr-note input { width: 9rem; font-size: .85rem; padding: .15rem .3rem; }
+table.rp-kr td.kr-name input { width: 11rem; font: inherit; font-weight: 600; padding: .15rem .3rem; border: 1px solid transparent; border-radius: 4px; background: transparent; }
+table.rp-kr td.kr-name input:hover { border-color: #ccc; }
+table.rp-kr td.kr-name input:focus { border-color: var(--accent, #c00); background: #fff; outline: none; }
 /* Einsatzplan-Bereich etwas breiter (Tabelle mit allen Wettkampftagen) */
 body.rp-kr-mode .rp-wrap { max-width: 1240px; }
 
