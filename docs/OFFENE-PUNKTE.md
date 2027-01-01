@@ -4,7 +4,11 @@
 
 Noch keine Punkte.
 
-## Umbau Datenverwaltung Ligabericht – umgesetzt in Beta 89 (noch nicht veröffentlicht)
+## Umbau Datenverwaltung Ligabericht – umgesetzt in Beta 89 (veröffentlicht 01.01.2027, Commit `313b575`)
+
+Live geprüft: Service Worker v89; auf der Live-Seite Termindatei eingelesen, Ort geändert, Kampfrichterin eingeteilt,
+Termindatei erneut eingelesen – Einteilung und Ort bleiben („Alle 10 Termine … waren schon vorhanden.“); Liga und Saison
+stehen vor dem Umschalter.
 
 Gemeldet 01.01.2027: „Also ganz funktioniert mir das noch nicht … erst die Auswahl der Liga und der Saison oben, danach wird
 gewechselt zwischen Ligabericht und Kampfrichter-Einsatzplan … für jede Liga und für jede Saison einen anderen Ordner …
