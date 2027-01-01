@@ -4,9 +4,11 @@
 
 Noch keine Punkte.
 
-## Liste nach Beta 87 – umgesetzt in Beta 88 (noch nicht veröffentlicht)
+## Liste nach Beta 87 – umgesetzt in Beta 88 (veröffentlicht 01.01.2027, Commit `6793e84`)
 
-Umgesetzt 01.01.2027 im Arbeitszweig (alle 3 Punkte und Punkt 4). Rückkehrpunkt: Beta 87 (Commit `8b3f90f`). Hinweise zur Umsetzung:
+Umgesetzt 01.01.2027 (alle 3 Punkte und Punkt 4). Rückkehrpunkt: Beta 87 (Commit `8b3f90f`). Live geprüft: Service Worker
+v88; Termindatei Landesliga 2027 auf der Live-Seite eingelesen – springt auf Landesliga 2027, zweites Einlesen meldet „schon
+vorhanden“. Hinweise zur Umsetzung:
 - Punkt 1: Die Meldung zählt „neu“, „aktualisiert“ (Beginn, Ort, kampflos oder Einteilung geändert) und „schon vorhanden“;
   bei Terminen mehrerer Ligen bzw. Saisons z. B. „11 Termine eingelesen: 10 für Landesliga 2027 (angezeigt), 1 für Oberliga
   2027.“ Der Bereich (Ligabericht bzw. Einsatzplan) bleibt, nur Liga und Saison wechseln.
